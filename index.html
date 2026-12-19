@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone11">
+<meta name="version" content="standalone12">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -877,6 +877,11 @@ function esc(s){
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
     .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
+/* 提示行開頭標籤全站拿掉：只清最前面「白話：／俗稱：」，內容本身保留
+   （含舊存檔帶入的舊提示；搜尋結果與已選清單兩處都套） */
+function cleanPlain(t){
+  return String(t || "").replace(/^(白話：|俗稱：)+/, "");
+}
 function fmt(n){
   return Math.round(n).toLocaleString("zh-TW", {minimumFractionDigits:0, maximumFractionDigits:0});
 }
@@ -1608,7 +1613,7 @@ function resultRow(it, nameHtml, matchHtml, homo){
       '<span class="lv lv' + it.level + '">' + it.level + " 級</span>" +
       (homo ? '<span class="homo-tag">同音</span>' : "") + "</div>" +
       '<div class="row-name">' + nameHtml + "</div>" +
-      (it.plain ? '<div class="row-plain">' + esc(it.plain) + "</div>" : "") +
+      (it.plain ? '<div class="row-plain">' + esc(cleanPlain(it.plain)) + "</div>" : "") +
       (matchHtml || "") +
       (DUP_NAMES[it.name] ? '<div class="dup-note">※ 附表原列多個等級，依手術複雜度審核</div>' : "") +
       superficialNote(it.name, it.level) +
@@ -1741,7 +1746,7 @@ function renderSelected(){
             : '<span class="cat-tag">' + esc(it.category) + "</span>") +
           '<span class="lv lv' + it.level + '">' + it.level + " 級</span></div>" +
         '<div class="row-name">' + esc(it.name) + "</div>" +
-        (it.plain ? '<div class="row-plain">' + esc(it.plain) + "</div>" : "") +
+        (it.plain ? '<div class="row-plain">' + esc(cleanPlain(it.plain)) + "</div>" : "") +
         (it.manual ? '<div class="warn-note">※ 比照相當等級，實務多參考健保手術點數判定</div>' : "") +
         superficialNote(it.name, it.level) +
         (it.cat === "N" ? '<div class="n-note">※ 內視鏡為列舉項目，未載明於表內者不予理賠</div>' : "") +
@@ -2232,7 +2237,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone11</div>
+<div class="xm-version">standalone12</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
