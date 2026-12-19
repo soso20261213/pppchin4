@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone3">
+<meta name="version" content="standalone4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -15,6 +15,7 @@
 :root{
   color-scheme:light dark;
   --bg:#edf2ef; --card:#ffffff; --ink:#16211b; --muted:#5b6b61;
+  --plain:#8f7f6a; --plain-line:#a3d2b2;
   --line:#d8e2db; --green:#0e6b3c; --green-dark:#0a4f2c; --green-soft:#e3f1e8;
   --red:#a31621; --orange:#b45309; --orange-soft:#fdf0dd;
   --chip:#ffffff; --chip-line:#c3d2c8; --mark:#ffe58a; --mark-ink:#3d2e00;
@@ -24,6 +25,7 @@
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#101613; --card:#1a211d; --ink:#eef4f0; --muted:#a7b8ad;
+    --plain:#b8a88f; --plain-line:#2f6b47;
     --line:#2e3a33; --green:#3ecf82; --green-dark:#7fe3ab; --green-soft:#173325;
     --red:#ff8a94; --orange:#ffb25e; --orange-soft:#38260f;
     --chip:#1a211d; --chip-line:#3a4a40; --mark:#8a6d00; --mark-ink:#fff6d8;
@@ -182,7 +184,10 @@ header.clear-armed #infoBtn{display:none}
 .row-name{font-weight:600;overflow-wrap:anywhere}
 .row-name mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px}
 .row-sub{font-size:.82rem;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
-.row-plain{font-size:.84rem;color:var(--muted);margin-top:1px;line-height:1.35}
+.row-plain{
+  font-size:.86rem;font-weight:400;color:var(--plain);line-height:1.4;
+  margin-top:3px;padding:1px 0 1px 8px;border-left:3px solid var(--plain-line);
+}
 .match-tag{display:inline-block;font-size:.78rem;font-weight:700;color:var(--green-dark);background:var(--green-soft);border-radius:6px;padding:2px 8px;margin-top:4px}
 .homo-tag{display:inline-block;font-size:.68rem;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;line-height:1.5;white-space:nowrap}
 .match-tag.homo{color:var(--muted);background:var(--bg);font-weight:600}
@@ -1967,7 +1972,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone3</div>
+<div class="xm-version">standalone4</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
