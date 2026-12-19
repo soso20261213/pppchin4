@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone2">
+<meta name="version" content="standalone3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -324,11 +324,6 @@ header.clear-armed #infoBtn{display:none}
   color:var(--ink);font-weight:800;white-space:nowrap;
 }
 .print-close:active{transform:translateY(1px)}
-.print-hint{
-  margin:0;padding:6px 12px;text-align:center;flex:none;
-  background:var(--green-soft);color:var(--green-dark);
-  border-bottom:1px solid var(--line);font-size:.84rem;font-weight:600;
-}
 @media (max-width:560px){
   .print-bar{gap:6px;padding:8px 10px}
   .print-bar-title{display:none}
@@ -375,7 +370,7 @@ header.clear-armed #infoBtn{display:none}
   body{background:#fff;padding-bottom:0}
   body>*:not(.print-overlay){display:none!important}
   .print-overlay{position:static;display:block!important;background:#fff}
-  .print-bar,.print-hint{display:none!important}
+  .print-bar{display:none!important}
   .print-scroll{overflow:visible;padding:0}
   .print-sheet{margin:0;padding:0;border:0;border-radius:0;max-width:none;background:#fff;color:#000}
   .print-title{font-size:16pt}
@@ -540,7 +535,6 @@ header.clear-armed #infoBtn{display:none}
     <button type="button" class="print-go" id="printGoBtn">🖨️ 列印</button>
     <button type="button" class="print-close" id="printCloseBtn" aria-label="關閉預覽，回到試算">✕ 關閉</button>
   </div>
-  <p class="print-hint" id="printHint" hidden>預覽框內請按下載，手機 APP 裡可直接列印</p>
   <div class="print-scroll" id="printScroll">
     <div class="print-sheet" id="printSheet"></div>
   </div>
@@ -1755,16 +1749,12 @@ $("searchModalBg").addEventListener("click", function(e){ if (e.target === this)
 
 /* ---------- 列印手術表：全部項目依分類列名稱＋等級 ----------
    預覽留在 APP 內全螢幕覆蓋層，✕ 關閉回原畫面原捲動位置，永不開新分頁。
-   下載為主：Blob 下載獨立 HTML 檔，開檔按檔內列印鈕。列印鈕只在非 iframe
-   環境（已安裝 PWA/一般瀏覽器）顯示走 window.print；iframe 預覽框擋列印，
-   改顯示一行提示。 */
+   「🖨️ 列印」永遠顯示：一般網頁/PWA（top-level）走 window.print 直接跳
+   列印對話框；Muse 預覽 iframe 內瀏覽器擋列印，按下去跳提示並自動改為
+   下載手術表（Blob 獨立 HTML 檔，開檔按檔內列印鈕）。下載鈕保留。 */
 var printBuilt = false, printSavedY = 0;
 var printInFrame = false;
 try { printInFrame = window.self !== window.top; } catch (e) { printInFrame = true; }
-if (printInFrame){
-  $("printGoBtn").style.display = "none";
-  $("printHint").hidden = false;
-}
 function printSheetHTML(){
   var html = "<h2 class='print-title'>外科手術給付表（安泰 PSI/NPSI）</h2>" +
     "<p class='print-sub'>共 " + fmt(ITEMS.length) + " 項，依分類 A–N 排列；等級金額為每單位金額，手術醫療金＝等級金額 × 投保單位數。</p>" +
@@ -1860,11 +1850,7 @@ function closePrintPreview(){
 }
 $("printOpenBtn").addEventListener("click", openPrintPreview);
 $("printCloseBtn").addEventListener("click", closePrintPreview);
-$("printGoBtn").addEventListener("click", function(){
-  /* 只在非 iframe 環境顯示；直接印 APP 內的預覽覆蓋層，不開新分頁 */
-  window.print();
-});
-$("printDlBtn").addEventListener("click", function(){
+function downloadPrintSheet(){
   var blob = new Blob([standalonePrintHTML()], { type: "text/html;charset=utf-8" });
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
@@ -1874,7 +1860,20 @@ $("printDlBtn").addEventListener("click", function(){
   a.click();
   a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  toast(printInFrame ? "已下載；若沒看到檔案，手機 APP 裡可直接列印" : "已下載，開檔按列印即可");
+}
+$("printGoBtn").addEventListener("click", function(){
+  if (printInFrame){
+    /* 預覽框內瀏覽器擋列印：跳提示並自動改為下載，不讓按鈕沒反應 */
+    downloadPrintSheet();
+    toast("預覽框內瀏覽器擋住列印，已改為下載手術表，開檔即可列印");
+    return;
+  }
+  /* 一般網頁/PWA：直接印 APP 內的預覽覆蓋層，不開新分頁 */
+  window.print();
+});
+$("printDlBtn").addEventListener("click", function(){
+  downloadPrintSheet();
+  toast("已下載，開檔按列印即可");
 });
 window.addEventListener("beforeprint", buildPrintSheet);
 document.addEventListener("keydown", function(e){
@@ -1968,7 +1967,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone2</div>
+<div class="xm-version">standalone3</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
