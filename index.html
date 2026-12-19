@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone9">
+<meta name="version" content="standalone10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -620,18 +620,26 @@ ITEMS.forEach(function(it){
     }
   }
 });
-/* 術式難懂詞提示（無標籤開頭）：專一病名提示優先，兩者都有時合併成一行，
-   不疊兩行；原提示已含該詞（或造口已用「開一個口」說明）就不重複加。
-   切除／縫合／固定這種看得懂的術式詞不加。 */
+/* 難懂術式動作名詞提示（正式對照表原樣併入，無白話／俗稱標籤開頭）：
+   同一項同時命中病名與術式，用「；」串接、最多 2 句——病名提示優先＋一個術式；
+   無病名提示時最多串兩個術式（如引流＋融合）。命中多個術式依對照表順序取前面，
+   不要整串。原提示已含該詞（或造口已用「開一個口」、置換已寫「換人工…」說明）不重複加。
+   擴創保留既有病名提示；表外術式詞不自行擴充。 */
 var PROC_RULES = [
-  ["引流", "引流：把膿或積液導出來"],
-  ["融合", "融合：把兩節骨頭接合固定在一起"],
-  ["造口", "造口：在身體開一個口排出內容物"],
-  ["造瘻", "造瘻：在身體開一個口排出內容物"],
-  ["吻合", "吻合：把兩端接起來"],
-  ["重建", "重建：重新修復成形"],
-  ["探查", "探查：打開檢查病灶"],
-  ["清創", "清創：清除壞死組織與髒污"]
+  ["引流", "引流術：切開或放置管子，將體內的膿、血水或積液排出來"],
+  ["融合", "融合術：將相鄰的骨頭（常見於脊椎或關節）固定並使其長在一起，增加穩定度"],
+  ["開放復位", "開放復位：開刀切開皮膚，把斷裂或移位的骨頭接回原位（常搭配鋼釘／鋼板固定）"],
+  ["閉鎖復位", "閉鎖復位：不開刀切開，直接從外部徒手或牽引把移位的骨頭拉回原位"],
+  ["造口", "造口術：在體表開一個人工開口（如氣切、人工肛門、胃造口）來呼吸、排泄或灌食"],
+  ["造瘻", "造口術：在體表開一個人工開口（如氣切、人工肛門、胃造口）來呼吸、排泄或灌食"],
+  ["吻合", "吻合術：把切斷或受損的血管、腸道、神經等管狀組織重新接起來縫合"],
+  ["減壓", "減壓術：移除壓迫到神經或腦部的骨頭、血塊或組織，釋放內部壓力"],
+  ["剝離", "剝離術：將沾黏、病變的組織或血管（如靜脈曲張）分離並取出"],
+  ["刮除", "刮除術：用器械將病變組織、增生物或子宮內膜刮除乾淨"],
+  ["結紮", "結紮術：把血管或管路綁起來阻斷（如血管止血、痔瘡結紮、輸精管／輸卵管結紮）"],
+  ["置換", "置換術：將受損部位換成人工醫材（如人工關節、人工心臟瓣膜、人工水晶體）"],
+  ["成形術", "成形術：將破損、變形或狹窄的器官與組織重新修整、重建功能"],
+  ["穿刺", "穿刺術：用針刺入體內抽取液體、採樣或進行治療"]
 ];
 ITEMS.forEach(function(it){
   var segs = [];
@@ -640,8 +648,10 @@ ITEMS.forEach(function(it){
     if (it.name.indexOf(term) === -1) continue;
     if (it.plain && it.plain.indexOf(term) !== -1) continue;
     if ((term === "造口" || term === "造瘻") && it.plain && it.plain.indexOf("開一個口") !== -1) continue;
-    segs.push(PROC_RULES[i][1]);
+    if (term === "置換" && it.plain && it.plain.indexOf("換人工") === 0) continue;
+    if (segs.indexOf(PROC_RULES[i][1]) === -1) segs.push(PROC_RULES[i][1]);
   }
+  segs = segs.slice(0, it.plain ? 1 : 2);
   if (!segs.length) return;
   it.plain = it.plain
     ? it.plain.replace(/。$/, "") + "；" + segs.join("；") + "。"
@@ -2203,7 +2213,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone9</div>
+<div class="xm-version">standalone10</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
