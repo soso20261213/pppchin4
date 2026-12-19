@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone12">
+<meta name="version" content="standalone13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -877,10 +877,10 @@ function esc(s){
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
     .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
-/* 提示行開頭標籤全站拿掉：只清最前面「白話：／俗稱：」，內容本身保留
+/* 提示行開頭標籤全站拿掉：只清最前面標籤，內容本身保留
    （含舊存檔帶入的舊提示；搜尋結果與已選清單兩處都套） */
 function cleanPlain(t){
-  return String(t || "").replace(/^(白話：|俗稱：)+/, "");
+  return String(t || "").replace(/^(\u767d\u8a71\uff1a|\u4fd7\u7a31\uff1a)+/, "");
 }
 function fmt(n){
   return Math.round(n).toLocaleString("zh-TW", {minimumFractionDigits:0, maximumFractionDigits:0});
@@ -2237,7 +2237,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone12</div>
+<div class="xm-version">standalone13</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
