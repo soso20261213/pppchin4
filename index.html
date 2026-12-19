@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone7">
+<meta name="version" content="standalone8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -619,6 +619,33 @@ ITEMS.forEach(function(it){
       break;
     }
   }
+});
+/* 術式難懂詞提示（無標籤開頭）：專一病名提示優先，兩者都有時合併成一行，
+   不疊兩行；原提示已含該詞（或造口已用「開一個口」說明）就不重複加。
+   切除／縫合／固定這種看得懂的術式詞不加。 */
+var PROC_RULES = [
+  ["引流", "引流：把膿或積液導出來"],
+  ["融合", "融合：把兩節骨頭接合固定在一起"],
+  ["造口", "造口：在身體開一個口排出內容物"],
+  ["造瘻", "造瘻：在身體開一個口排出內容物"],
+  ["吻合", "吻合：把兩端接起來"],
+  ["重建", "重建：重新修復成形"],
+  ["探查", "探查：打開檢查病灶"],
+  ["清創", "清創：清除壞死組織與髒污"]
+];
+ITEMS.forEach(function(it){
+  var segs = [];
+  for (var i = 0; i < PROC_RULES.length; i++){
+    var term = PROC_RULES[i][0];
+    if (it.name.indexOf(term) === -1) continue;
+    if (it.plain && it.plain.indexOf(term) !== -1) continue;
+    if ((term === "造口" || term === "造瘻") && it.plain && it.plain.indexOf("開一個口") !== -1) continue;
+    segs.push(PROC_RULES[i][1]);
+  }
+  if (!segs.length) return;
+  it.plain = it.plain
+    ? it.plain.replace(/。$/, "") + "；" + segs.join("；") + "。"
+    : segs.join("；") + "。";
 });
 
 /* 簡易容錯：異體字／簡體常見字互通（逐字對應，高亮位置才對得準） */
@@ -2176,7 +2203,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone7</div>
+<div class="xm-version">standalone8</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
