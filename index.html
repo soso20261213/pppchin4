@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone1">
+<meta name="version" content="standalone2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -132,6 +132,7 @@ header.clear-armed #infoBtn{display:none}
 }
 .search-clear.show{display:flex}
 .search-help-btn{margin-left:auto;min-height:28px;padding:2px 10px;font-size:.82rem;color:var(--muted)}
+.print-open-btn{min-height:28px;padding:2px 10px;font-size:.82rem;border-color:var(--green);background:var(--green-soft);color:var(--green-dark);font-weight:700}
 .capsules{
   display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:10px 2px 4px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
@@ -181,7 +182,7 @@ header.clear-armed #infoBtn{display:none}
 .row-name{font-weight:600;overflow-wrap:anywhere}
 .row-name mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px}
 .row-sub{font-size:.82rem;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
-.row-plain{font-size:.84rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.row-plain{font-size:.84rem;color:var(--muted);margin-top:1px;line-height:1.35}
 .match-tag{display:inline-block;font-size:.78rem;font-weight:700;color:var(--green-dark);background:var(--green-soft);border-radius:6px;padding:2px 8px;margin-top:4px}
 .homo-tag{display:inline-block;font-size:.68rem;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;line-height:1.5;white-space:nowrap}
 .match-tag.homo{color:var(--muted);background:var(--bg);font-weight:600}
@@ -294,6 +295,109 @@ header.clear-armed #infoBtn{display:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-color-scheme:dark){.toast{background:#eef4f0;color:#16211b}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* 列印手術表預覽 */
+.print-overlay{
+  position:fixed;inset:0;background:var(--bg);z-index:55;display:none;flex-direction:column;
+}
+.print-overlay.show{display:flex}
+.print-bar{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;
+  background:var(--card);border-bottom:1px solid var(--line);flex:none;
+}
+.print-bar-title{font-weight:800;flex:1;min-width:0}
+.print-dl{
+  min-height:38px;padding:6px 16px;border-radius:999px;border:0;
+  background:var(--green);color:#fff;font-weight:800;white-space:nowrap;
+}
+.print-dl:active{transform:translateY(1px)}
+@media (prefers-color-scheme:dark){.print-dl{color:#06240f}}
+.print-go{
+  min-height:38px;padding:6px 14px;border-radius:999px;
+  border:1.5px solid var(--green);background:var(--green-soft);
+  color:var(--green-dark);font-weight:800;white-space:nowrap;
+}
+.print-go:active{transform:translateY(1px)}
+.print-close{
+  min-height:38px;padding:6px 14px;border-radius:999px;flex:none;
+  border:1.5px solid var(--muted);background:var(--card);
+  color:var(--ink);font-weight:800;white-space:nowrap;
+}
+.print-close:active{transform:translateY(1px)}
+.print-hint{
+  margin:0;padding:6px 12px;text-align:center;flex:none;
+  background:var(--green-soft);color:var(--green-dark);
+  border-bottom:1px solid var(--line);font-size:.84rem;font-weight:600;
+}
+@media (max-width:560px){
+  .print-bar{gap:6px;padding:8px 10px}
+  .print-bar-title{display:none}
+  .print-dl{flex:1;padding:6px 8px;font-size:.92rem}
+  .print-go{padding:6px 10px;font-size:.92rem}
+  .print-close{padding:6px 10px;font-size:.92rem}
+}
+.print-scroll{
+  overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.print-sheet{
+  max-width:900px;margin:12px auto;padding:16px 16px 20px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+}
+@media (max-width:640px){.print-sheet{margin:8px;padding:14px 12px 18px}}
+.print-title{font-size:1.3rem;margin:0 0 4px}
+.print-sub{font-size:.88rem;color:var(--muted);margin:0}
+.unit-row{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 14px}
+.unit-chip{
+  border:1px solid var(--line);border-radius:8px;padding:3px 8px;
+  font-size:.86rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+@media (min-width:900px){.print-cols{columns:2;column-gap:28px}}
+.pcat{margin:0 0 14px}
+.pcat h3{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  background:var(--green-soft);color:var(--green-dark);
+  padding:5px 10px;border-radius:8px;font-size:1rem;margin:0 0 4px;
+  break-after:avoid;page-break-after:avoid;
+}
+.pcat-count{font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.prow{
+  display:flex;gap:8px;align-items:baseline;padding:3.5px 4px;
+  border-bottom:1px dotted var(--line);break-inside:avoid;page-break-inside:avoid;
+}
+.prow .pname{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.95rem}
+.prow .lv{flex:none}
+.print-foot{margin:16px 0 0;font-size:.8rem;color:var(--muted);text-align:center;line-height:1.5}
+
+/* 列印：只印手術表，A4 直式兩欄小字 */
+@media print{
+  @page{size:A4 portrait;margin:12mm 10mm}
+  body{background:#fff;padding-bottom:0}
+  body>*:not(.print-overlay){display:none!important}
+  .print-overlay{position:static;display:block!important;background:#fff}
+  .print-bar,.print-hint{display:none!important}
+  .print-scroll{overflow:visible;padding:0}
+  .print-sheet{margin:0;padding:0;border:0;border-radius:0;max-width:none;background:#fff;color:#000}
+  .print-title{font-size:16pt}
+  .print-sub{font-size:9.5pt;color:#333}
+  .unit-row{margin:8px 0 10px}
+  .unit-chip{border-color:#bbb;font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-cols{columns:2;column-gap:7mm}
+  .pcat{margin-bottom:10px}
+  .pcat h3{
+    background:#e3f1e8!important;color:#0a4f2c!important;font-size:11pt;padding:3px 8px;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .pcat-count{color:#555}
+  .prow{padding:2.2px 2px;border-bottom:1px dotted #ccc}
+  .prow .pname{font-size:9.5pt;line-height:1.3}
+  .lv{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lv1{background:#e2f2e7!important;color:#14603a!important}.lv2{background:#d7efdd!important;color:#0f5a2e!important}
+  .lv3{background:#e9f2d2!important;color:#4c6b0e!important}.lv4{background:#fdeed0!important;color:#8a5a00!important}
+  .lv5{background:#fde3c4!important;color:#96450a!important}.lv6{background:#fbd9cd!important;color:#a12c14!important}
+  .lv7{background:#f7cbd6!important;color:#9c1c3f!important}.lv8{background:#8f1d2c!important;color:#fff!important}
+  .print-foot{color:#444;font-size:8.5pt}
+}
 </style>
 </head>
 <body>
@@ -347,7 +451,7 @@ header.clear-armed #infoBtn{display:none}
   </section>
 
   <section class="card" aria-label="搜尋手術">
-    <h2>搜尋手術<button type="button" class="mini-btn search-help-btn" id="searchHelpBtn" aria-haspopup="dialog">ⓘ 搜尋說明</button></h2>
+    <h2>搜尋手術<button type="button" class="mini-btn search-help-btn" id="searchHelpBtn" aria-haspopup="dialog">ⓘ 搜尋說明</button><button type="button" class="mini-btn print-open-btn" id="printOpenBtn" aria-haspopup="dialog">🖨️ 列印手術表</button></h2>
     <div class="search-box">
       <span class="s-icon" aria-hidden="true">🔍</span>
       <input id="searchInput" type="text" placeholder="輸入白話或手術名，例：皮膚刺到、割傷縫針、盲腸炎、白內障..." autocomplete="off">
@@ -426,6 +530,19 @@ header.clear-armed #infoBtn{display:none}
       <li>同音猜測會標「同音」，排在精準結果後面。</li>
       <li>「吻合」標籤會寫出來源，請自己確認再加入。</li>
     </ul>
+  </div>
+</div>
+
+<div class="print-overlay" id="printOverlay" role="dialog" aria-modal="true" aria-label="列印手術表預覽">
+  <div class="print-bar">
+    <span class="print-bar-title">手術表預覽</span>
+    <button type="button" class="print-dl" id="printDlBtn">⬇️ 下載手術表</button>
+    <button type="button" class="print-go" id="printGoBtn">🖨️ 列印</button>
+    <button type="button" class="print-close" id="printCloseBtn" aria-label="關閉預覽，回到試算">✕ 關閉</button>
+  </div>
+  <p class="print-hint" id="printHint" hidden>預覽框內請按下載，手機 APP 裡可直接列印</p>
+  <div class="print-scroll" id="printScroll">
+    <div class="print-sheet" id="printSheet"></div>
   </div>
 </div>
 
@@ -1233,7 +1350,7 @@ function resultRow(it, nameHtml, matchHtml, homo){
       '<span class="lv lv' + it.level + '">' + it.level + " 級</span>" +
       (homo ? '<span class="homo-tag">同音</span>' : "") + "</div>" +
       '<div class="row-name">' + nameHtml + "</div>" +
-      '<div class="row-plain">白話：' + esc(it.plain) + "</div>" +
+      '<div class="row-plain">' + esc(it.plain) + "</div>" +
       (matchHtml || "") +
       (DUP_NAMES[it.name] ? '<div class="dup-note">※ 附表原列多個等級，依手術複雜度審核</div>' : "") +
       superficialNote(it.name, it.level) +
@@ -1365,7 +1482,7 @@ function renderSelected(){
             : '<span class="cat-tag">' + esc(it.category) + "</span>") +
           '<span class="lv lv' + it.level + '">' + it.level + " 級</span></div>" +
         '<div class="row-name">' + esc(it.name) + "</div>" +
-        (it.plain ? '<div class="row-plain">白話：' + esc(it.plain) + "</div>" : "") +
+        (it.plain ? '<div class="row-plain">' + esc(it.plain) + "</div>" : "") +
         '<div class="row-sub">手術醫療金 ' + fmt(UNIT[it.level]) + " 元 × " + fmt(state.units) + " 單位 ＝ NT$ " +
           fmt(itemAmount(it.level)) + (it.qty > 1 ? "，共 " + it.qty + " 次" : "") + "</div>" +
         (it.manual ? '<div class="warn-note">※ 比照相當等級，實務多參考健保手術點數判定</div>' : "") +
@@ -1635,9 +1752,135 @@ $("searchHelpBtn").addEventListener("click", function(){
 });
 $("searchModalClose").addEventListener("click", closeSearchModal);
 $("searchModalBg").addEventListener("click", function(e){ if (e.target === this) closeSearchModal(); });
+
+/* ---------- 列印手術表：全部項目依分類列名稱＋等級 ----------
+   預覽留在 APP 內全螢幕覆蓋層，✕ 關閉回原畫面原捲動位置，永不開新分頁。
+   下載為主：Blob 下載獨立 HTML 檔，開檔按檔內列印鈕。列印鈕只在非 iframe
+   環境（已安裝 PWA/一般瀏覽器）顯示走 window.print；iframe 預覽框擋列印，
+   改顯示一行提示。 */
+var printBuilt = false, printSavedY = 0;
+var printInFrame = false;
+try { printInFrame = window.self !== window.top; } catch (e) { printInFrame = true; }
+if (printInFrame){
+  $("printGoBtn").style.display = "none";
+  $("printHint").hidden = false;
+}
+function printSheetHTML(){
+  var html = "<h2 class='print-title'>外科手術給付表（安泰 PSI/NPSI）</h2>" +
+    "<p class='print-sub'>共 " + fmt(ITEMS.length) + " 項，依分類 A–N 排列；等級金額為每單位金額，手術醫療金＝等級金額 × 投保單位數。</p>" +
+    "<div class='unit-row'>" +
+    [1,2,3,4,5,6,7,8].map(function(lv){
+      return "<span class='unit-chip'><span class='lv lv" + lv + "'>" + lv + " 級</span> " + fmt(UNIT[lv]) + "</span>";
+    }).join("") +
+    "</div><div class='print-cols'>";
+  CATS.slice(1).forEach(function(c){
+    var list = ITEMS.filter(function(it){ return it.cat === c[0]; });
+    html += "<section class='pcat'><h3><span>" + esc(c[1]) + "</span>" +
+      "<span class='pcat-count'>" + list.length + " 項</span></h3>";
+    list.forEach(function(it){
+      html += "<div class='prow'><span class='pname'>" + esc(it.name) + "</span>" +
+        "<span class='lv lv" + it.level + "'>" + it.level + " 級</span></div>";
+    });
+    html += "</section>";
+  });
+  html += "</div><p class='print-foot'>資料來源：安泰人壽定額型手術醫療終身保險附約（PSI/NPSI）外科手術給付表，共 " +
+    fmt(ITEMS.length) + " 項。<br>本表僅依附表等級列示，實際理賠仍以保單條款、除外責任及保險公司審核為準。</p>";
+  return html;
+}
+function buildPrintSheet(){
+  if (printBuilt) return;
+  printBuilt = true;
+  $("printSheet").innerHTML = printSheetHTML();
+}
+/* 下載用獨立手術表文件：含頁面列印按鈕（列印時隱藏） */
+function standalonePrintHTML(){
+  var css =
+    "*{box-sizing:border-box}" +
+    "body{margin:0;background:#edf2ef;color:#16211b;font-family:'PingFang TC','Microsoft JhengHei','Noto Sans TC',system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45}" +
+    ".toolbar{position:sticky;top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#fff;border-bottom:1px solid #d8e2db}" +
+    ".toolbar button{min-height:40px;padding:7px 20px;border-radius:999px;border:0;background:#0e6b3c;color:#fff;font:inherit;font-weight:800;cursor:pointer}" +
+    ".toolbar span{font-size:.9rem;color:#5b6b61}" +
+    ".sheet{max-width:900px;margin:12px auto;padding:16px 16px 20px;background:#fff;border:1px solid #d8e2db;border-radius:12px}" +
+    "@media (max-width:640px){.sheet{margin:8px;padding:14px 12px 18px}}" +
+    ".print-title{font-size:1.3rem;margin:0 0 4px}" +
+    ".print-sub{font-size:.88rem;color:#5b6b61;margin:0}" +
+    ".unit-row{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 14px}" +
+    ".unit-chip{border:1px solid #d8e2db;border-radius:8px;padding:3px 8px;font-size:.86rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}" +
+    "@media (min-width:900px){.print-cols{columns:2;column-gap:28px}}" +
+    ".pcat{margin:0 0 14px}" +
+    ".pcat h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#e3f1e8;color:#0a4f2c;padding:5px 10px;border-radius:8px;font-size:1rem;margin:0 0 4px;break-after:avoid;page-break-after:avoid}" +
+    ".pcat-count{font-size:.8rem;font-weight:600;color:#5b6b61;white-space:nowrap}" +
+    ".prow{display:flex;gap:8px;align-items:baseline;padding:3.5px 4px;border-bottom:1px dotted #d8e2db;break-inside:avoid;page-break-inside:avoid}" +
+    ".prow .pname{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.95rem}" +
+    ".lv{flex:none;font-size:.74rem;font-weight:800;border-radius:5px;padding:1px 7px;white-space:nowrap}" +
+    ".lv1{background:#e2f2e7;color:#14603a}.lv2{background:#d7efdd;color:#0f5a2e}" +
+    ".lv3{background:#e9f2d2;color:#4c6b0e}.lv4{background:#fdeed0;color:#8a5a00}" +
+    ".lv5{background:#fde3c4;color:#96450a}.lv6{background:#fbd9cd;color:#a12c14}" +
+    ".lv7{background:#f7cbd6;color:#9c1c3f}.lv8{background:#8f1d2c;color:#fff}" +
+    ".print-foot{margin:16px 0 0;font-size:.8rem;color:#5b6b61;text-align:center;line-height:1.5}" +
+    "@media print{" +
+      "@page{size:A4 portrait;margin:12mm 10mm}" +
+      "body{background:#fff}" +
+      ".toolbar{display:none!important}" +
+      ".sheet{margin:0;padding:0;border:0;border-radius:0;max-width:none;color:#000}" +
+      ".print-title{font-size:16pt}" +
+      ".print-sub{font-size:9.5pt;color:#333}" +
+      ".unit-row{margin:8px 0 10px}" +
+      ".unit-chip{border-color:#bbb;font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+      ".print-cols{columns:2;column-gap:7mm}" +
+      ".pcat{margin-bottom:10px}" +
+      ".pcat h3{font-size:11pt;padding:3px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+      ".pcat-count{color:#555}" +
+      ".prow{padding:2.2px 2px;border-bottom:1px dotted #ccc}" +
+      ".prow .pname{font-size:9.5pt;line-height:1.3}" +
+      ".lv{-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+      ".print-foot{color:#444;font-size:8.5pt}" +
+    "}";
+  var doc = "<!doctype html>\n<html lang='zh-Hant'>\n<head>\n<meta charset='utf-8'>\n" +
+    "<meta name='viewport' content='width=device-width, initial-scale=1'>\n" +
+    "<title>外科手術給付表（安泰 PSI/NPSI）</title>\n<style>" + css + "</style>\n</head>\n<body>\n" +
+    "<div class='toolbar'><button type='button' onclick='window.print()'>🖨️ 列印 / 存成 PDF</button>" +
+    "<span>A4 直式兩欄，列印時自動套用</span></div>\n" +
+    "<div class='sheet'>" + printSheetHTML() + "</div>\n";
+  return doc + "</body>\n</html>\n";
+}
+function openPrintPreview(){
+  buildPrintSheet();
+  printSavedY = window.scrollY || window.pageYOffset || 0;
+  $("printOverlay").classList.add("show");
+  document.body.style.overflow = "hidden";
+  $("printScroll").scrollTop = 0;
+  $("printCloseBtn").focus();
+}
+function closePrintPreview(){
+  $("printOverlay").classList.remove("show");
+  document.body.style.overflow = "";
+  window.scrollTo(0, printSavedY);
+  $("printOpenBtn").focus();
+}
+$("printOpenBtn").addEventListener("click", openPrintPreview);
+$("printCloseBtn").addEventListener("click", closePrintPreview);
+$("printGoBtn").addEventListener("click", function(){
+  /* 只在非 iframe 環境顯示；直接印 APP 內的預覽覆蓋層，不開新分頁 */
+  window.print();
+});
+$("printDlBtn").addEventListener("click", function(){
+  var blob = new Blob([standalonePrintHTML()], { type: "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "外科手術給付表.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  toast(printInFrame ? "已下載；若沒看到檔案，手機 APP 裡可直接列印" : "已下載，開檔按列印即可");
+});
+window.addEventListener("beforeprint", buildPrintSheet);
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
-  if ($("searchModalBg").classList.contains("show")) closeSearchModal();
+  if ($("printOverlay").classList.contains("show")) closePrintPreview();
+  else if ($("searchModalBg").classList.contains("show")) closeSearchModal();
   else closeModal();
 });
 
@@ -1725,7 +1968,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone1</div>
+<div class="xm-version">standalone2</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>

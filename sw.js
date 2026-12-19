@@ -1,4 +1,4 @@
-const CACHE = 'psi-surgery-claim-standalone1';
+const CACHE = 'psi-surgery-claim-standalone2';
 const ASSETS = ['./index.html', './manifest.webmanifest', './icons/icon-v1.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
