@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone13">
+<meta name="version" content="standalone14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -136,29 +136,42 @@ header.clear-armed #infoBtn{display:none}
 .search-help-btn{margin-left:auto;min-height:28px;padding:2px 10px;font-size:.82rem;color:var(--muted)}
 .print-open-btn{min-height:28px;padding:2px 10px;font-size:.82rem;border-color:var(--green);background:var(--green-soft);color:var(--green-dark);font-weight:700}
 .capsules{
-  display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:10px 2px 4px;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  display:flex;flex-wrap:wrap;gap:5px;padding:8px 0 2px;
 }
-.capsules::-webkit-scrollbar{display:none}
 .cap{
-  flex:none;min-height:34px;padding:5px 13px;border-radius:999px;font-size:.9rem;font-weight:600;
+  flex:none;min-height:31px;padding:3px 10px;border-radius:999px;font-size:.81rem;font-weight:600;
   border:1.5px solid var(--chip-line);background:var(--chip);color:var(--ink);white-space:nowrap;
 }
 .cap.on{background:var(--green);border-color:var(--green);color:#fff}
-.capsules.quick{padding-top:8px;padding-bottom:0}
+.capsules.quick{padding-top:7px;padding-bottom:0}
 .cap.quick-cap{background:var(--orange-soft);border-color:var(--orange);color:var(--orange)}
 .cap.quick-cap.on{background:var(--orange);color:#fff}
 @media (max-width:768px){
   .wrap{padding:8px 10px 16px}
   .card{padding:11px 12px;margin-bottom:10px}
   .mini-btn{font-size:.82rem;padding:3px 8px}
-  .cap{min-height:32px;padding:4px 11px;font-size:.86rem}
+  .cap{min-height:30px;padding:3px 9px;font-size:.78rem}
+  .capsules{gap:4px}
   .add-btn{min-height:34px;padding:4px 12px;font-size:.87rem}
   .seg button{min-height:38px}
   .copy-btn{min-height:30px;padding:3px 10px;font-size:.84rem}
   header h1{font-size:1.18rem}
 }
 @media (prefers-color-scheme:dark){.cap.on{color:#06240f}}
+/* 膠囊分流：網頁縮小換行全看見；手機單行左右滑、好按不佔版面 */
+@media (min-width:768px){
+  .capsules{flex-wrap:wrap;overflow:visible}
+  .cap{min-height:30px;padding:3px 9px;font-size:13px}
+}
+@media (max-width:767px){
+  .capsules{
+    flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;
+    padding-bottom:4px;
+  }
+  .capsules::-webkit-scrollbar{display:none}
+  .cap{flex:none;min-height:36px;padding:6px 13px;font-size:.92rem}
+}
 .result-meta{font-size:.85rem;color:var(--muted);margin:8px 2px 2px}
 .result-meta b{color:var(--ink)}
 
@@ -2237,7 +2250,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone13</div>
+<div class="xm-version">standalone14</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
