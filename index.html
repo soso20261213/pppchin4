@@ -1,0 +1,1733 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e6b3c">
+<meta name="version" content="standalone1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-v1.svg">
+<style>.xm-version{text-align:center;color:#7a8a7f;font-size:11px;padding:10px 0 4px;font-family:system-ui,sans-serif;}</style>
+<title>外科手術理賠試算</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#edf2ef; --card:#ffffff; --ink:#16211b; --muted:#5b6b61;
+  --line:#d8e2db; --green:#0e6b3c; --green-dark:#0a4f2c; --green-soft:#e3f1e8;
+  --red:#a31621; --orange:#b45309; --orange-soft:#fdf0dd;
+  --chip:#ffffff; --chip-line:#c3d2c8; --mark:#ffe58a; --mark-ink:#3d2e00;
+  --shadow:0 1px 3px rgba(18,40,28,.10),0 4px 14px rgba(18,40,28,.06);
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#101613; --card:#1a211d; --ink:#eef4f0; --muted:#a7b8ad;
+    --line:#2e3a33; --green:#3ecf82; --green-dark:#7fe3ab; --green-soft:#173325;
+    --red:#ff8a94; --orange:#ffb25e; --orange-soft:#38260f;
+    --chip:#1a211d; --chip-line:#3a4a40; --mark:#8a6d00; --mark-ink:#fff6d8;
+    --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:880px;margin:0 auto;padding:10px 12px 18px}
+@media (min-width:900px){
+  body{font-size:17.5px}
+  .wrap{padding:18px 20px 26px}
+}
+
+/* 表頭 */
+header{display:flex;align-items:center;gap:8px;padding:2px 2px 10px}
+header h1{font-size:1.28rem;margin:0;letter-spacing:.02em;flex:1;min-width:0;white-space:nowrap}
+header .hbtns{display:flex;gap:6px;flex:none}
+.mini-btn{
+  min-height:30px;padding:3px 10px;border-radius:999px;font-size:.86rem;font-weight:600;
+  border:1px solid var(--chip-line);background:var(--chip);color:var(--ink);
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.mini-btn:active{transform:translateY(1px)}
+.mini-btn.danger-armed{background:var(--red);border-color:var(--red);color:#fff}
+header.clear-armed #infoBtn{display:none}
+@media (prefers-color-scheme:dark){.mini-btn.danger-armed{color:#2a0508}}
+
+/* 存檔列 */
+.profile-row{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.profile-row .p-label{font-weight:700;font-size:.92rem;flex:none}
+.profile-row select,.profile-row input[type=text]{
+  flex:1 1 auto;min-width:0;height:32px;padding:2px 10px;border-radius:999px;
+  border:1.5px solid var(--green);background:var(--chip);color:var(--ink);
+  font-size:.95rem;font-weight:700;outline:none;
+}
+.profile-row select:focus,.profile-row input[type=text]:focus{box-shadow:0 0 0 3px var(--green-soft)}
+.profile-row .mini-btn{flex:none;padding:4px 9px}
+
+/* 卡片 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:1.02rem;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.card h2 .count{font-size:.85rem;color:var(--muted);font-weight:500}
+
+/* 主卡 */
+.total-top{display:flex;align-items:flex-start;gap:8px}
+.total-label{font-size:.92rem;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.total-count{font-size:.88rem;color:var(--muted);margin-top:1px}
+.total-num{font-size:2.15rem;font-weight:800;color:var(--red);line-height:1.15;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.total-num .cur{font-size:1.05rem;font-weight:700;margin-right:4px}
+.copy-btn{
+  margin-left:auto;flex:none;min-height:32px;padding:4px 12px;border-radius:999px;
+  border:1px solid var(--green);background:var(--green-soft);color:var(--green-dark);
+  font-size:.88rem;font-weight:700;white-space:nowrap;
+}
+.copy-btn:active{transform:translateY(1px)}
+.units-row{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;
+}
+.units-row label{font-weight:700;font-size:.98rem}
+.stepper{display:inline-flex;align-items:stretch;border:1.5px solid var(--chip-line);border-radius:10px;overflow:hidden;background:var(--card)}
+.stepper button{width:40px;min-height:40px;border:0;background:var(--green-soft);color:var(--green-dark);font-size:1.2rem;font-weight:700;line-height:1}
+.stepper button:active{background:var(--green);color:#fff}
+.stepper input{width:74px;border:0;text-align:center;font-size:1.12rem;font-weight:800;background:transparent;outline:none;font-variant-numeric:tabular-nums}
+.units-unit{font-weight:600;color:var(--muted)}
+.formula{font-size:.84rem;color:var(--muted);margin-left:auto;text-align:right}
+@media (max-width:520px){.formula{margin-left:0;width:100%;text-align:left}}
+.stepper input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.stepper input[type=number]::-webkit-outer-spin-button,
+.stepper input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.breakdown{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:5px;font-size:.92rem;color:var(--muted)}
+.breakdown b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.breakdown .bd-type{font-weight:700;color:var(--green-dark)}
+.seg{display:flex;gap:0;border:1.5px solid var(--chip-line);border-radius:11px;overflow:hidden;background:var(--bg);width:100%}
+.seg button{
+  flex:1 1 0;min-width:0;min-height:40px;padding:5px 6px;border:0;background:transparent;
+  font-size:.92rem;font-weight:700;line-height:1.3;color:var(--muted);overflow-wrap:anywhere;
+}
+.seg button + button{border-left:1.5px solid var(--chip-line)}
+.seg button.on{background:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#06240f}}
+@media (max-width:420px){.seg button{font-size:.84rem;padding:5px 3px}}
+.seg-row{margin-top:10px}
+
+/* 搜尋 */
+.search-box{position:relative}
+.search-box input{
+  width:100%;min-height:46px;padding:9px 42px 9px 38px;border-radius:12px;
+  border:1.8px solid var(--green);background:var(--card);font-size:1.05rem;outline:none;
+}
+.search-box input:focus{box-shadow:0 0 0 3px var(--green-soft)}
+.search-box .s-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:1.05rem;color:var(--muted);pointer-events:none}
+.search-clear{
+  position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  width:36px;height:36px;border:0;border-radius:50%;background:transparent;
+  font-size:1rem;color:var(--muted);display:none;align-items:center;justify-content:center;
+}
+.search-clear.show{display:flex}
+.search-help-btn{margin-left:auto;min-height:28px;padding:2px 10px;font-size:.82rem;color:var(--muted)}
+.capsules{
+  display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:10px 2px 4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.capsules::-webkit-scrollbar{display:none}
+.cap{
+  flex:none;min-height:34px;padding:5px 13px;border-radius:999px;font-size:.9rem;font-weight:600;
+  border:1.5px solid var(--chip-line);background:var(--chip);color:var(--ink);white-space:nowrap;
+}
+.cap.on{background:var(--green);border-color:var(--green);color:#fff}
+.capsules.quick{padding-top:8px;padding-bottom:0}
+.cap.quick-cap{background:var(--orange-soft);border-color:var(--orange);color:var(--orange)}
+.cap.quick-cap.on{background:var(--orange);color:#fff}
+@media (max-width:768px){
+  .wrap{padding:8px 10px 16px}
+  .card{padding:11px 12px;margin-bottom:10px}
+  .mini-btn{font-size:.82rem;padding:3px 8px}
+  .cap{min-height:32px;padding:4px 11px;font-size:.86rem}
+  .add-btn{min-height:34px;padding:4px 12px;font-size:.87rem}
+  .seg button{min-height:38px}
+  .copy-btn{min-height:30px;padding:3px 10px;font-size:.84rem}
+  header h1{font-size:1.18rem}
+}
+@media (prefers-color-scheme:dark){.cap.on{color:#06240f}}
+.result-meta{font-size:.85rem;color:var(--muted);margin:8px 2px 2px}
+.result-meta b{color:var(--ink)}
+
+/* 結果列 / 已選列 */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row-main{flex:1;min-width:0}
+.row-tags{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:2px}
+.cat-tag{font-size:.74rem;font-weight:700;color:var(--green-dark);background:var(--green-soft);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.manual-tag{font-size:.74rem;font-weight:700;color:var(--orange);background:var(--orange-soft);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.lv{font-size:.74rem;font-weight:800;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.lv1{background:#e2f2e7;color:#14603a}.lv2{background:#d7efdd;color:#0f5a2e}
+.lv3{background:#e9f2d2;color:#4c6b0e}.lv4{background:#fdeed0;color:#8a5a00}
+.lv5{background:#fde3c4;color:#96450a}.lv6{background:#fbd9cd;color:#a12c14}
+.lv7{background:#f7cbd6;color:#9c1c3f}.lv8{background:#8f1d2c;color:#fff}
+@media (prefers-color-scheme:dark){
+  .lv1{background:#173d27;color:#8fe3ae}.lv2{background:#143d24;color:#7fe3ab}
+  .lv3{background:#2e3d14;color:#c4e88a}.lv4{background:#3d2f0d;color:#ffd97a}
+  .lv5{background:#40260c;color:#ffb25e}.lv6{background:#40200f;color:#ff9d7a}
+  .lv7{background:#3d1622;color:#ff9db8}.lv8{background:#c22b3d;color:#fff}
+}
+.row-name{font-weight:600;overflow-wrap:anywhere}
+.row-name mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px}
+.row-sub{font-size:.82rem;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+.row-plain{font-size:.84rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.match-tag{display:inline-block;font-size:.78rem;font-weight:700;color:var(--green-dark);background:var(--green-soft);border-radius:6px;padding:2px 8px;margin-top:4px}
+.homo-tag{display:inline-block;font-size:.68rem;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;line-height:1.5;white-space:nowrap}
+.match-tag.homo{color:var(--muted);background:var(--bg);font-weight:600}
+.row-name .diff{font-weight:800;color:var(--orange);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.row-side{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.row-amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.add-btn{
+  min-height:36px;padding:5px 14px;border-radius:999px;border:1.5px solid var(--green);
+  background:var(--green);color:#fff;font-size:.9rem;font-weight:700;white-space:nowrap;
+}
+@media (prefers-color-scheme:dark){.add-btn{color:#06240f}}
+.add-btn.added{background:var(--green-soft);border-color:var(--green);color:var(--green-dark);cursor:pointer;padding:5px 10px}
+.add-btn.added:active{background:var(--orange-soft);border-color:var(--orange);color:var(--orange)}
+.add-btn .cancel-hint{font-size:.74em;font-weight:600;opacity:.72;margin-left:3px}
+.clear-all-btn{margin-left:auto;color:var(--red);flex:none}
+.empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:.95rem}
+.more-btn{
+  display:block;margin:12px auto 4px;min-height:40px;padding:7px 22px;border-radius:999px;
+  border:1.5px solid var(--chip-line);background:var(--chip);font-weight:700;font-size:.95rem;
+}
+
+/* 已選清單 */
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--chip-line);border-radius:9px;overflow:hidden}
+.qty button{width:34px;height:34px;border:0;background:var(--green-soft);color:var(--green-dark);font-size:1.05rem;font-weight:700;line-height:1}
+.qty button:disabled{opacity:.35}
+.qty .qnum{min-width:34px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.remove-btn{
+  width:36px;height:36px;border:0;border-radius:50%;background:transparent;
+  color:var(--red);font-size:1.05rem;font-weight:700;line-height:1;
+}
+.n-note{color:var(--orange);font-size:.82rem;font-weight:600;margin-top:2px}
+.dup-note{color:var(--muted);font-size:.8rem;margin-top:2px}
+.warn-note{color:var(--orange);font-size:.82rem;margin-top:2px;line-height:1.4}
+.multi-note{display:none;background:var(--orange-soft);color:var(--orange);border-radius:9px;padding:7px 10px;font-size:.86rem;line-height:1.45;margin:0 0 6px}
+.multi-note.show{display:block}
+.sel-foot{
+  border-top:1.5px solid var(--line);margin-top:4px;padding-top:8px;font-weight:600;
+}
+.sel-foot .frow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 0;color:var(--muted)}
+.sel-foot .frow b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sel-foot .frow.grand{font-weight:800;color:var(--ink)}
+.sel-foot .sum{color:var(--red);font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 手動比照 */
+.manual-toggle{
+  margin-top:12px;min-height:38px;padding:6px 14px;border-radius:999px;
+  border:1.5px dashed var(--orange);background:var(--orange-soft);color:var(--orange);
+  font-weight:700;font-size:.92rem;
+}
+.manual-form{display:none;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.manual-form.show{display:block}
+.manual-form label{font-weight:700;font-size:.92rem;display:block;margin-bottom:5px}
+.manual-form input[type=text]{
+  width:100%;min-height:44px;padding:8px 12px;border-radius:10px;
+  border:1.5px solid var(--chip-line);background:var(--card);font-size:1rem;outline:none;
+}
+.manual-form input[type=text]:focus{border-color:var(--orange)}
+.lv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}
+.lv-pick{
+  min-height:48px;border-radius:10px;border:1.5px solid var(--chip-line);background:var(--card);
+  font-weight:800;font-size:.95rem;line-height:1.25;padding:5px 2px;
+}
+.lv-pick small{display:block;font-weight:600;font-size:.74rem;color:var(--muted)}
+.lv-pick.on{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.lv-pick.on small{color:var(--orange)}
+.manual-add{
+  width:100%;min-height:44px;border:0;border-radius:11px;background:var(--green);
+  color:#fff;font-weight:800;font-size:1rem;
+}
+@media (prefers-color-scheme:dark){.manual-add{color:#06240f}}
+.manual-add:disabled{opacity:.4;cursor:default}
+.manual-note{font-size:.82rem;color:var(--muted);margin-top:8px}
+
+.disclaimer{text-align:center;color:var(--muted);font-size:.8rem;padding:4px 10px 2px}
+
+/* 對話框 */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(8,18,12,.55);display:none;
+  align-items:flex-end;justify-content:center;z-index:50;padding:0;
+}
+.modal-bg.show{display:flex}
+.modal{
+  background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
+  border-radius:18px 18px 0 0;padding:16px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+@media (min-width:640px){
+  .modal-bg{align-items:center;padding:20px}
+  .modal{border-radius:18px;padding-bottom:18px}
+}
+.modal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.modal-head h2{margin:0;font-size:1.12rem;flex:1}
+.modal-close{width:38px;height:38px;border:0;border-radius:50%;background:var(--green-soft);color:var(--green-dark);font-size:1.05rem;font-weight:700;flex:none}
+.modal table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:12px}
+.modal th,.modal td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+.modal th:first-child,.modal td:first-child{text-align:left}
+.modal th{font-size:.84rem;color:var(--muted);font-weight:700}
+.modal td{font-weight:600}
+.modal h3{font-size:.98rem;margin:14px 0 5px}
+.modal p,.modal li{font-size:.93rem;margin:0 0 6px}
+.modal ul{margin:0;padding-left:1.25em}
+.modal .src{font-size:.82rem;color:var(--muted);margin-top:12px}
+
+/* 提示 */
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);background:#16211b;color:#fff;padding:10px 20px;border-radius:999px;
+  font-size:.94rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+  z-index:60;max-width:92vw;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.28);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){.toast{background:#eef4f0;color:#16211b}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>外科手術理賠試算</h1>
+    <div class="hbtns">
+      <button type="button" class="mini-btn" id="infoBtn">ⓘ 級距與條款</button>
+      <button type="button" class="mini-btn" id="clearBtn">🗑️ 清空</button>
+    </div>
+  </header>
+
+  <div class="profile-row" aria-label="家人存檔">
+    <label class="p-label" for="profileSelect">存檔</label>
+    <select id="profileSelect" aria-label="選擇存檔"></select>
+    <input type="text" id="profileNameInput" maxlength="20" style="display:none" aria-label="存檔名稱" autocomplete="off">
+    <button type="button" class="mini-btn" id="profileAdd">＋新增</button>
+    <button type="button" class="mini-btn" id="profileRename">改名</button>
+    <button type="button" class="mini-btn" id="profileDelete">刪除</button>
+    <button type="button" class="mini-btn" id="profileRenameOk" style="display:none">確定</button>
+    <button type="button" class="mini-btn" id="profileRenameCancel" style="display:none">取消</button>
+  </div>
+
+  <section class="card" aria-label="投保單位與預估總額">
+    <div class="total-top">
+      <div>
+        <div class="total-label">預估理賠總額</div>
+        <div class="total-num"><span class="cur">NT$</span><span id="totalNum">0</span></div>
+        <div class="total-count" id="totalCount">尚未選擇手術</div>
+        <div class="breakdown" id="totalBreakdown"></div>
+      </div>
+      <button type="button" class="copy-btn" id="copyBtn">📋 複製明細</button>
+    </div>
+    <div class="units-row">
+      <label for="unitsInput">投保單位數</label>
+      <div class="stepper">
+        <button type="button" id="unitsMinus" aria-label="減少投保單位">−</button>
+        <input id="unitsInput" type="number" inputmode="numeric" step="1" min="1" value="1" aria-label="投保單位數">
+        <button type="button" id="unitsPlus" aria-label="增加投保單位">＋</button>
+      </div>
+      <span class="units-unit">單位</span>
+      <span class="formula">手術醫療金 ＝ 等級單位金額 × 投保單位數</span>
+    </div>
+    <div class="seg-row">
+      <div class="seg" id="planSeg" role="group" aria-label="保單型別">
+        <button type="button" data-plan="life" class="on" aria-pressed="true">終身 PSI / NPSI（含50%療養金）</button>
+        <button type="button" data-plan="term" aria-pressed="false">定期 TSI（無療養金）</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="搜尋手術">
+    <h2>搜尋手術<button type="button" class="mini-btn search-help-btn" id="searchHelpBtn" aria-haspopup="dialog">ⓘ 搜尋說明</button></h2>
+    <div class="search-box">
+      <span class="s-icon" aria-hidden="true">🔍</span>
+      <input id="searchInput" type="text" placeholder="輸入白話或手術名，例：皮膚刺到、割傷縫針、盲腸炎、白內障..." autocomplete="off">
+      <button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋">✕</button>
+    </div>
+    <div class="capsules quick" id="quickCapsules" aria-label="常見白話快捷"></div>
+    <div class="capsules" id="capsules" role="tablist" aria-label="部位分類"></div>
+    <p class="result-meta" id="resultMeta"></p>
+    <div class="rows" id="results"></div>
+    <button type="button" class="more-btn" id="moreBtn" style="display:none">再顯示更多</button>
+  </section>
+
+  <section class="card" aria-label="已選試算清單">
+    <h2>已選試算清單 <span class="count" id="selCount"></span><button type="button" class="mini-btn clear-all-btn" id="clearAllBtn" style="display:none" title="只清除目前這份存檔的已選手術，保留險種與投保單位數" aria-label="全部清除，只清除目前這份存檔的已選手術，保留險種與投保單位數">全部清除</button></h2>
+    <p class="multi-note" id="multiNote">※ 若為同一次手術、同一傷口合併施行，實務通常擇高給付；不同部位或不同次手術才會分開加總。</p>
+    <div class="rows" id="selectedRows"></div>
+    <div class="sel-foot" id="selFoot" style="display:none"></div>
+    <button type="button" class="manual-toggle" id="manualToggle">＋ 表內找不到？手動比照等級試算</button>
+    <div class="manual-form" id="manualForm">
+      <label for="manualName">手術名稱</label>
+      <input type="text" id="manualName" placeholder="例：某項未列入手術" autocomplete="off">
+      <label style="margin-top:12px">比照等級（每單位金額）</label>
+      <div class="lv-grid" id="lvGrid"></div>
+      <button type="button" class="manual-add" id="manualAdd" disabled>加入試算</button>
+      <p class="manual-note">比照相當等級，實務多參考健保手術點數判定；實際等級由保險公司依條款核定。</p>
+    </div>
+  </section>
+
+  <p class="disclaimer">本試算僅依安泰 PSI / NPSI / TSI 附表等級估算，實際理賠仍以保單條款、除外責任及保險公司審核為準。</p>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">級距與條款說明</h2>
+      <button type="button" class="modal-close" id="modalClose" aria-label="關閉">✕</button>
+    </div>
+    <table>
+      <thead><tr><th>手術等級</th><th>每單位金額</th><th id="modalUnitsHead">目前單位金額</th></tr></thead>
+      <tbody id="modalTable"></tbody>
+    </table>
+    <h3>怎麼算</h3>
+    <ul>
+      <li><b>投保單位數</b>：你買了幾單位的保障，填在主卡上，只填整數（1、2、3…）。</li>
+      <li><b>手術醫療金</b> ＝ 該等級每單位金額 × 投保單位數；多項手術（含次數）自動加總。</li>
+      <li><b>終身 PSI / NPSI（含50%療養金）</b>：再加<b>手術療養金</b>，是手術醫療金的 50%，四捨五入到整數元（例：醫療金 375 元，療養金就是 188 元），總額 ＝ 醫療金 ＋ 療養金。</li>
+      <li><b>定期 TSI（無療養金）</b>：總額就是手術醫療金，不加療養金。</li>
+      <li><b>等級</b>：附表把每項手術分成 1～8 級，級數越高、給付金額越高。</li>
+    </ul>
+    <h3>要注意</h3>
+    <ul>
+      <li><b>N.內視鏡</b>為列舉項目：只有附表有列出的內視鏡手術才給付，未載明於表內者不予理賠。</li>
+      <li><b>比照相當等級</b>：表內找不到的手術，先用相近等級估算，實務多參考健保手術點數判定，實際等級由保險公司核定。</li>
+      <li>同時加入多項時，若為同一次手術、同一傷口合併施行，實務通常<b>擇高給付</b>（只付等級較高的那一項）；不同部位或不同次手術才會分開加總。</li>
+      <li>等級 1～2 的表淺外傷／異物項目，需有實際手術行為（如麻醉、切開、縫合）並開立診斷書，單純夾除或換藥可能被認定為門診處置不賠。</li>
+      <li>同一手術做多次時，可在已選清單調整次數。</li>
+      <li><b>存檔</b>：預設有「家人1」～「家人10」共 10 份，可改名成家人名字，也可再新增或刪除（至少保留 1 份）。每份各自保存保單型別、投保單位數與已選手術，修改會自動存回目前這份，不用按儲存；資料只存在這台裝置，換手機或清除瀏覽資料就不見了。表頭「清空」是整份重置（清單清空、單位回 1、險種回終身）；已選清單旁的「全部清除」只清目前這份的已選手術，保留名稱、險種與單位。兩者都不影響其他存檔。搜尋結果的「✓ 已加入」再點一次即可取消該項。</li>
+      <li><b>白話搜尋</b>：不用加空格也可打「皮膚刺到」「手割傷」「拔鋼釘」，系統會拆出部位與白話動作、換成正式詞比對，同時符合的排前面，找不到同時符合的再放寬顯示參考項；「吻合」標籤會寫出來源（例：盲腸→闌尾），相近項目差別會高亮。俗稱對到的只是候選項目，不代表是同一種病，不會自動加入，請自己確認後再點「＋加入」。<b>同音搜尋</b>：注音選錯字或語音打錯字（例：粉流、漏管、白內脹、至瘡、善氣、任帶、忙腸、農洋）會依去聲調同音碼比對，台灣口語相近音（ㄓ/ㄗ、ㄔ/ㄘ、ㄕ/ㄙ、ㄋ/ㄌ、-eng/-en、-ing/-in）視為相同；同音結果標「同音」排在字面與白話結果之後，單打一個字不啟動同音比對。</li>
+      <li><b>白話說明</b>：每項手術名稱下方有一句白話說明，只依手術名稱與分類寫，大小、單／雙側、簡單／複雜等限定會保留，方便分辯相近項目。</li>
+    </ul>
+    <p class="src">資料來源：安泰人壽定額型手術醫療終身保險附約（PSI/NPSI）外科手術給付表，共 1,046 項。</p>
+    <p class="src">本試算僅依安泰 PSI / NPSI / TSI 附表等級估算，實際理賠仍以保單條款、除外責任及保險公司審核為準。</p>
+  </div>
+</div>
+
+<div class="modal-bg" id="searchModalBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+    <div class="modal-head">
+      <h2 id="searchModalTitle">搜尋說明</h2>
+      <button type="button" class="modal-close" id="searchModalClose" aria-label="關閉">✕</button>
+    </div>
+    <ul>
+      <li>不用加空格也可打白話（例：皮膚刺到、手割傷、眼睛進異物、拔鋼釘）。</li>
+      <li>也可打俗稱或空格多關鍵字（例：皮膚 膿瘍）。</li>
+      <li>注音選錯字、語音打錯字也找得到（例：粉流→粉瘤、漏管→廔管）。</li>
+      <li>同音猜測會標「同音」，排在精準結果後面。</li>
+      <li>「吻合」標籤會寫出來源，請自己確認再加入。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var UNIT = {1:375, 2:750, 3:1500, 4:3000, 5:4500, 6:7500, 7:11250, 8:15000};
+var CATS = [
+  ["ALL","全部"],["A","A.皮膚"],["B","B.肌肉和骨骼系統"],["C","C.呼吸系統"],
+  ["D","D.心臟血管系統"],["E","E.血液和淋巴系統"],["F","F.消化系統"],["G","G.泌尿系統"],
+  ["H","H.男性生殖系統"],["I","I.女性生殖系統"],["J","J.內分泌系統"],["K","K.神經系統"],
+  ["L","L.眼"],["M","M.耳、鼻、喉"],["N","N.內視鏡"]
+];
+var CAT_LABEL = {};
+CATS.forEach(function(c){ CAT_LABEL[c[0]] = c[1]; });
+var RAW = [["A0001","A","皮膚血管瘤燒灼術",2],["A0002","A","皮膚燒傷（總面積小於或等於10平方公分）行皮膚切除術",2],["A0003","A","皮膚燒傷（總面積11-24平方公分）行皮膚切除術",3],["A0004","A","皮膚燒傷（總面積等於或大於25平方公分）行皮膚切除術",4],["A0005","A","皮膚角化症、疣或類似病變行切除術（5個或5個部位以下）",2],["A0006","A","皮膚角化症、疣或類似病變行切除術（6-10個部位）",3],["A0007","A","皮膚角化症、疣或類似病變行切除術（大於10個部位）",4],["A0008","A","皮膚扁平疣（單一或多個）行切除術",2],["A0009","A","皮膚各種病變，行多個填充物植入組織術",4],["A0010","A","皮膚各種病變，行單一個填充物植入組織術",3],["A0011","A","臉部各種病變，［1-3個］，行切片生檢",2],["A0012","A","臉部各種病變，［4個或4個以上］，行切片生檢",3],["A0013","A","皮膚和黏膜各種病變，行切片生檢",2],["A0014","A","皮膚及皮下組織膿瘍，行碟狀挖空法",2],["A0015","A","皮膚及皮下組織燒傷，行焦痂切開術［廣泛性］",3],["A0016","A","皮膚及皮下組織燒傷，行焦痂切開術［局部性］",2],["A0017","A","皮膚及皮下組織燒傷，行切皮及大塊皮瓣修補術",4],["A0018","A","皮膚及皮下組織燒傷，行切皮及全皮移植術［大］",5],["A0019","A","皮膚及皮下組織燒傷，行切皮及全皮移植術［小］",3],["A0020","A","皮膚及皮下組織缺損，行直接皮瓣修補［覆蓋手指］",3],["A0021","A","皮膚及皮下組織缺損，行局部皮瓣修補多指（覆蓋手指或手掌或腳趾或旋轉）",6],["A0022","A","皮膚及皮下組織，大血腫或膿瘍，切開引流術",2],["A0023","A","皮膚及皮下組織，小血腫或膿瘍，切開引流術",1],["A0024","A","皮膚及皮下組織，耳或眼瞼之皮膚裂傷行全皮層修補術",4],["A0025","A","皮膚及皮下組織，多處撕裂傷行修補術",4],["A0026","A","皮膚及皮下組織，表淺撕裂傷小於或等於7公分行修補術",2],["A0027","A","皮膚及皮下組織，表淺撕裂傷大於7公分行修補術",3],["A0028","A","皮膚及皮下組織，臉及頭頸部神經纖維瘤切除術［廣泛而複雜］",7],["A0029","A","皮膚及皮下組織，臉及頸部神經纖維瘤切除［特大而複雜］",6],["A0030","A","皮膚及皮下組織，臉及頸部神經纖維瘤切除術［大］",5],["A0031","A","皮膚及皮下組織，臉及頸部神經纖維瘤切除術［中］",4],["A0032","A","皮膚及皮下組織，臉及頭部神經纖維瘤切除術［小］",3],["A0033","A","皮膚及皮下組織，眼眶內皮囊腫切除術",3],["A0034","A","皮膚及皮下組織，皮脂囊腫切除術",2],["A0035","A","皮膚及皮下組織，粉瘤切除術",2],["A0036","A","皮膚及皮下組織，深層膿瘍切除術",3],["A0037","A","皮膚及皮下組織，息肉或囊腫或滑液囊行切除術",3],["A0038","A","皮膚及皮下組織，惡性腫瘤行切除術和重建手術",5],["A0039","A","皮膚及皮下組織，惡性腫瘤根除術",5],["A0040","A","皮膚及皮下組織，深或廣泛受污染之傷口行擴創術",3],["A0041","A","皮膚及皮下組織，傷口行擴創術",2],["A0042","A","皮膚及皮下組織，大傷口二度縫合",2],["A0043","A","軟組織之腫瘤，行廣泛切除術",4],["A0044","A","皮膚及皮下組織缺損，行階段性局部皮瓣修補［分開式］",2],["A0045","A","皮膚及皮下組織多指缺損，行階段性局部皮瓣修補［分開式］",3],["A0046","A","皮膚及皮下組織缺損，行單一局部皮瓣修補［複雜或大的］",6],["A0047","A","皮膚及皮下組織缺損，行單一局部皮瓣修補［簡單或小的］",4],["A0048","A","皮膚及皮下組織深層缺損，行遠側皮瓣移植［分開式］",3],["A0049","A","皮膚及皮下組織深層缺損，行直接皮瓣修補［交叉手臂或交前臂或交叉腹部］",4],["A0050","A","皮膚及皮下組織深層缺損，直接皮瓣修補［交叉腿］",5],["A0051","A","皮膚及皮下組織深層缺損，游離皮瓣移植術",6],["A0052","A","皮膚及皮下組織深層缺損，行表皮及脂肪、筋膜皮瓣移植［包括肌肉移植］",4],["A0053","A","皮膚及皮下組織缺損，植皮手術［總面積小於或等於10平方公分］",3],["A0054","A","皮膚及皮下組織缺損，植皮手術［總面積11-24平方公分］",5],["A0055","A","皮膚及皮下組織缺損，植皮手術［總面積等於或大於25平方公分］",6],["A0056","A","皮膚及皮下組織深層缺損，植皮手術［體表面積廣泛性／使用模型植入皮片］",8],["A0057","A","皮膚及皮下組織兩手指以上之缺損，全皮移植術",4],["A0058","A","皮膚及皮下組織單一手指之缺損，全皮移植術",3],["A0059","A","皮膚及皮下組織有異物，皮下異物移除術",2],["A0060","A","皮膚及皮下組織有異物在表皮組織，行移除術",1],["A0061","A","皮膚及皮下組織，深層大血管瘤及淋巴瘤［廣泛且複雜］切除術",6],["A0062","A","皮膚及皮下組織，深層大血管瘤及淋巴瘤［大且深］切除術",5],["A0063","A","皮膚及皮下組織，血管瘤及淋巴瘤［大］切除術",5],["A0064","A","皮膚及皮下組織，血管瘤及淋巴瘤［中］切除術",4],["A0065","A","皮膚及皮下組織，血管瘤及淋巴瘤［小］切除術",3],["A0066","A","惡性軟組織腫瘤，行根除術",6],["A0067","A","汗腺、腋下多汗症，行橫行切除術",3],["A0068","A","肌腱囊和皮下組織，腱鞘囊腫或滑液囊切除術",2],["B0069","B","下肢骨惡性骨腫瘤廣泛切除術",8],["B0070","B","下肢骨各種病變行骨骼分離術［有或無顯微手術］",6],["B0071","B","良性頭骨腫瘤切除術",5],["B0072","B","惡性頭骨腫瘤根除術",7],["B0073","B","惡性頭骨腫瘤廣泛根除術",8],["B0074","B","上肢骨良性囊腫或腫瘤，行刮除及骨移植術",5],["B0075","B","上肢骨缺損，行骨移植術",5],["B0076","B","上肢骨變形，行矯正術",5],["B0077","B","上肢骨變形，行骨骼切開及鋼板固定術及X光透視",6],["B0078","B","上肢骨缺損或未癒合，行骨植入再生術",4],["B0079","B","上肢骨外生性骨疣，行開放性切除術",3],["B0080","B","腳踝脫臼，行開放復位術",4],["B0081","B","腳踝骨折，行開放復位及內固定術",4],["B0082","B","腳踝各種病變，行關節固定術",6],["B0083","B","腳踝各種病變，行切除及內位關節整型術",6],["B0084","B","腳踝各種病變，韌帶修復術",4],["B0085","B","腳踝各種病變，行滑液囊切除術",2],["B0086","B","腳踝各種病變，行關節切開術",4],["B0087","B","大動脈受傷，行移植修補術",5],["B0088","B","單一小動脈受傷，行移植修補術",5],["B0089","B","多條小動脈受傷，行移植修補術",6],["B0090","B","多條血管缺損，行移植修補術",7],["B0091","B","缺血性或周邊血管疾病，行動脈旁交感神經切除術",5],["B0092","B","惡性骨腫瘤，行廣泛性切除及重建術",8],["B0093","B","各種骨疾病，行切片生檢",2],["B0094","B","各種骨疾病，行游離性帶血管的骨移植術",8],["B0095","B","下肢骨囊腫或腫瘤，行刮除及骨移植術",5],["B0096","B","下肢骨變形，以鋼板固定術及X光透視行矯正手術",6],["B0097","B","下肢骨變形，切除矯正術",5],["B0098","B","下肢骨缺損或未癒合，行骨植入再生術",4],["B0099","B","下肢骨骨折或脫位，行K-W固定術",4],["B0100","B","下肢骨第一和第二級骨折或脫位，行傷口擴創術",3],["B0101","B","下肢骨重大撞擊傷害，行傷口擴創術",5],["B0102","B","下肢骨骨髓炎，行引流刮除及沖洗術",5],["B0103","B","下肢骨骨髓炎，行簡單引流術",3],["B0104","B","下肢骨拔除固定板螺絲鋼釘",3],["B0105","B","下肢骨拔除植入物",2],["B0106","B","下肢骨良性骨腫瘤廣泛切除術",5],["B0107","B","手指重植或移植術［一指］",7],["B0108","B","手指截指手術［單指］",2],["B0109","B","上肢骨第一和第二級開放性骨折脫位行傷口擴創術",3],["B0110","B","上肢骨骨髓炎或敗血性關節炎，行刮除或擴創和沖洗",5],["B0111","B","上肢骨骨髓炎或化膿性關節炎，單純引流術",3],["B0112","B","上肢骨鋼板及螺釘移除術",3],["B0113","B","上肢骨簡單的植入物移除",2],["B0114","B","上肢骨良性腫瘤行大切除術",5],["B0115","B","上肢骨惡性腫瘤行根除性切除術",7],["B0116","B","上肢骨惡性腫瘤行廣泛性切除術",6],["B0117","B","上肢骨骼各種病變，行血管骨骼移轉術",8],["B0118","B","腕骨延遲或未癒合，行重建術",6],["B0119","B","腕骨骨折或脫臼，行開放復位術及內固定術",4],["B0120","B","頸椎各種病變行前頸椎減壓及融合術［單節］",7],["B0121","B","頸椎各種病變行前頸椎減壓及融合術［多節］",8],["B0122","B","鎖骨或肩胛骨骨折或脫臼，行開放復位術及內固定術",4],["B0123","B","尾骨切除術",3],["B0124","B","肘關節骨折或脫位，行開放性復位及內固定術",4],["B0125","B","肘關節化膿性關節炎或積水行關節切開術",4],["B0126","B","網球肘，釋放術",3],["B0127","B","肘各種病變，半關節整形術",7],["B0128","B","肘各種病變，行滑液膜切開及重建術",6],["B0129","B","顏面骨骨折，切除骨碎片",3],["B0130","B","顏面骨波狀缺損，植入重建術",5],["B0131","B","顏面骨缺損或變形，行骨頭植入術",6],["B0132","B","顏面骨兩處以上骨折，行開放性復位和內固定術",7],["B0133","B","臉部感染及骨髓炎行重大引流及死骨切除術",5],["B0134","B","臉部感染及骨髓炎行簡單引流及死骨切除術",3],["B0135","B","臉部大骨腫瘤切除術",6],["B0136","B","臉部小骨腫瘤切除術",4],["B0137","B","Dupuytren氏攣縮，行筋膜切開術［單一］",5],["B0138","B","Dupuytren氏攣縮，行筋膜切開術［多個］",6],["B0139","B","Dupuytren氏攣縮，行筋膜切開術［再發性］",6],["B0140","B","股骨延遲或未癒合重建術",6],["B0141","B","股骨骨折，開放性復位及髓內固定術",6],["B0142","B","股骨骨折，開放性復位及用鋼板和螺絲內固定術",6],["B0143","B","手指缺損或攣縮，行重建術［一指］",3],["B0144","B","手指缺損或攣縮，行重建術［多指］",4],["B0145","B","手指受傷，行擴創術",2],["B0146","B","手指指環窄縮，矯正術［一指］",4],["B0147","B","手指指環窄縮，矯正術［多指］",5],["B0148","B","手指截指手術［多指］",3],["B0149","B","手指指體移轉術",7],["B0150","B","手指關節截指術［每一指］",4],["B0151","B","手指滑液膜切除術及軟組織重建術",6],["B0152","B","手部複雜性重擊傷害，擴創術",4],["B0153","B","腳拇趾外翻及軟組織重建術",4],["B0154","B","腳部各種病變，行游離性骨切開術",4],["B0155","B","腳部各種病變，行三重關節固定術",6],["B0156","B","手指截斷，行足趾移植手術",8],["B0157","B","手部複雜性傷害，擴創及修復或重建術",6],["B0158","B","手部複雜性傷害，行顯微手術修復或重建術",7],["B0159","B","手部骨折或脫臼，行開放復位及固定術",3],["B0160","B","手深部感染，行引流術",1],["B0161","B","手部變形，行內部肌肉鬆弛法或矯正術",6],["B0162","B","手部變形，行大型重建手術",6],["B0163","B","手部屈肌肌腱受傷，裝入SILASTIC桿",4],["B0164","B","手、異物進入深部組織，行移除術及神經血管束活動術",3],["B0165","B","手、異物進入表淺組織，行移除術及神經血管束活動術",3],["B0166","B","手部多處骨折或脫位，行開放性復位及內固定術",6],["B0167","B","手部粉碎性複雜性傷害，行傷口擴創術",4],["B0168","B","手部粉碎性簡單性傷害，行傷口擴創術",2],["B0169","B","手部軟組織腫瘤，行切除術",3],["B0170","B","手部腫瘤行切除並移走神經血管",5],["B0171","B","手部疣或雞眼，行切除術",2],["B0172","B","頭部各種病變，行顏顱骨切除及重建術",8],["B0173","B","頭—臉部之外型缺陷，行重建術",5],["B0174","B","頭—臉部之軟組織小腫瘤，行切除術",4],["B0175","B","頭—臉部之外傷，經顱部行重建及固定術",6],["B0176","B","頭—臉部外傷經顱部行重建及固定術以及骨頭移植術",7],["B0177","B","顱顏腫瘤，行切除術",8],["B0178","B","顱顏腫瘤，行切除及重建術",8],["B0179","B","顱顏各種病變，行大型矯正手術",8],["B0180","B","股骨頭缺血性壞死，行核心性去壓迫法",5],["B0181","B","股骨頭缺血性壞死，行核心性去壓迫法及移植術",7],["B0182","B","髖骨脫臼，行開放性復位法",6],["B0183","B","髖關節固定術",7],["B0184","B","髖關節切開術",4],["B0185","B","髖關節滑液膜切開術",5],["B0186","B","髖骨切開及關節內整形術",6],["B0187","B","手指關節攣縮，行關節膜切開或切除術",4],["B0188","B","手指關節固定術",5],["B0189","B","手指Boutonniere變型或天鵝頸變型矯正［每一指］",4],["B0190","B","手指重植術［一指］",8],["B0191","B","腳關節滑液膜炎，行切開術［腳踝關節除外］",3],["B0192","B","手指關節切開整形術",3],["B0193","B","手關節滑液膜炎，行切開術［手腕關節除外］",3],["B0194","B","下肢關節變形，行矯正手術及金屬固定術",6],["B0195","B","下肢關節變形，行骨斷離術矯正",5],["B0196","B","下肢關節脫臼，行徒手復位及Kirschner氏線圈固定術",4],["B0197","B","下肢關節脫臼，行傷口擴創術",3],["B0198","B","下肢關節鬆弛體之移除",3],["B0199","B","下肢關節粉碎性傷害，行傷口擴創術",4],["B0200","B","下肢關節敗血性關節炎，行引流並刮除及清洗",5],["B0201","B","下肢關節敗血性關節炎，行簡單引流術",3],["B0202","B","下肢關節植入物之移除",2],["B0203","B","下肢關節骨分離術，使用或不使用顯微手術",6],["B0204","B","下肢小關節整形術",3],["B0205","B","手及手腕以外關節之滑液膜切開術",5],["B0206","B","手指以外關節行全關節置換術",7],["B0207","B","肩或肘，行關節造形術［單一或多個］",7],["B0208","B","顳骨與下頜骨關節各種病變行重建術",7],["B0209","B","顳骨與下頜骨關節行關節盤摺疊術",5],["B0210","B","顳骨與關節半月板截除術",4],["B0211","B","顳骨行髁突切除重建術",6],["B0212","B","上肢關節攣縮行關節囊切除術或關節囊切開術",6],["B0213","B","上肢關節變形或攣縮行矯正手術",5],["B0214","B","上肢關節變形或攣縮行截骨及固定術",6],["B0215","B","上肢關節脫臼，行傷口擴創術",3],["B0216","B","上肢關節行骨板及螺釘移除術",3],["B0217","B","上肢關節行固定桿或鋼絲或螺釘移除術",2],["B0218","B","上肢關節化膿性關節炎，行廣泛性刮除或擴創及沖洗術",5],["B0219","B","上肢關節化膿性關節炎，行簡單引流術",3],["B0220","B","上肢關節各種病變，行血管關節移轉術",8],["B0221","B","膝關節脫臼，行切開復位及韌帶修復術",5],["B0222","B","腕關節固定術",6],["B0223","B","膝關節固定術",7],["B0224","B","髖骨半關節整形術",6],["B0225","B","全髖關節置換術",7],["B0226","B","肱骨骨折或脫臼，行開放性復位及內固定術",5],["B0227","B","肱骨開放性骨折，行開放性復位及內固定術",6],["B0228","B","肱骨延遲或未癒合行重建術",6],["B0229","B","手指關節重置性關節整形術",5],["B0230","B","下頜骨粉碎性骨折，行切開復位及固定術",6],["B0231","B","下頜骨［大於20mm］齒源囊腫行刮除術",5],["B0232","B","下頜骨［11-20mm］齒源囊腫行刮除術",4],["B0233","B","下頜骨［小於20mm］齒源囊腫行刮除術",3],["B0234","B","下頜骨陳舊性骨折，行全身麻醉移除金屬板及鐵絲",3],["B0235","B","下頜骨腫瘤，行邊緣切除合併或不合併骨頭移植術",5],["B0236","B","下頜骨每四分之一齒槽切除術",3],["B0237","B","下頜骨前庭整形及上皮移植術",5],["B0238","B","下頜骨髁突切除術",6],["B0239","B","下顎骨複雜性頷造形術",6],["B0240","B","下頜骨各種病變，行單一階段［簡單］之骨內移植片植入術",3],["B0241","B","下頜骨各種病變，行單一階段［複雜性］或兩階段［單純性］骨內移植片植入術",4],["B0242","B","下頜骨各種病變，行兩階段［複雜性］骨內移植片植入術",5],["B0243","B","下頜骨各種病變，行穿透下頜骨移植片或骨膜下移植片植入術",6],["B0244","B","下頜骨各種病變，行下頜骨骨枝或骨本體切除術或骨斷離術",6],["B0245","B","下頜骨各種病變，行下頜骨骨枝或骨本體切除術或骨斷離術合併節段性骨切開術",7],["B0246","B","下顎骨，骨移植及重建術",6],["B0247","B","下頜骨骨移植及節段性切除術",7],["B0248","B","下頜骨，節段性骨切除術或單一節段骨斷離術",6],["B0249","B","下頜骨（齒槽邊緣除外），複雜性骨切除或斷離術",7],["B0250","B","下頜骨，單純頷造形術",6],["B0251","B","單側完全齒槽裂開，行骨移植及鼻臉頰廔管封閉術",6],["B0252","B","單側不完全齒槽裂開，行骨移植術",5],["B0253","B","上頜骨之LefortI變形，行骨斷離術",6],["B0254","B","上頜骨之LefortII變形，行骨斷離術",7],["B0255","B","上頜骨之LefortIII變形，行骨斷離術",8],["B0256","B","上頜骨骨折，行復位及固定術",4],["B0257","B","上頜骨之LefortI骨折，行復位及固定術",5],["B0258","B","上頜骨之LefortII骨折，行復位及固定術",6],["B0259","B","上頜骨之LefortI骨折，行骨斷離術",6],["B0260","B","上頜骨之LefortII骨折，行骨斷離術",7],["B0261","B","膝關節切開術",4],["B0262","B","膝關節切開術及滑膜切除術",5],["B0263","B","膝部疾病行切除或關節成形術",6],["B0264","B","膝關節疾病有或沒有以關節內視鏡行關節半月板截除術",4],["B0265","B","膝關節，全關節置換術",7],["B0266","B","膝關節韌帶斷裂重建修復術",6],["B0267","B","下肢廣泛性的粉碎性傷害，行骨及軟組織及擴創修復術",7],["B0268","B","下肢局部性的粉碎性傷害，行骨及軟組織及擴創修復術",5],["B0269","B","下肢變形，行骨骼固定術",5],["B0270","B","下肢骨折，行切開復位及固定術合併動脈血管修復術",7],["B0271","B","下肢長短腳，行短腳延長術",6],["B0272","B","下肢長短腳，行長腳縮短術",5],["B0273","B","下肢開放性骨折，行外部骨骼固定術",5],["B0274","B","下肢外傷性截肢，行重建手術",8],["B0275","B","下肢各種病變，截肢術",5],["B0276","B","下肢行四分之一截肢術",7],["B0277","B","下肢關節切除術",5],["B0278","B","上肢淋巴管瘤切除術",4],["B0279","B","下頜骨齒槽損壞或變形，行複雜性齒槽整形術",4],["B0280","B","下頜骨齒槽損壞或變形，行簡單性齒槽整形術",3],["B0281","B","下頜骨髁突切除術",5],["B0282","B","下頜骨喙突切除術",5],["B0283","B","下頜骨骨折復位及固定術",4],["B0284","B","下頜骨骨折切開復位及固定術",5],["B0285","B","指甲床變形或損害之重建術",6],["B0286","B","指甲床單一裂傷修復術",2],["B0287","B","指甲床多處裂傷修復術",3],["B0288","B","手指神經受傷，行顯微手術修復［一指］",3],["B0289","B","手指神經受傷，行顯微手術修復［多指］",4],["B0290","B","下肢神經斷裂，行大修復合併神經血管移植術",7],["B0291","B","下肢神經斷裂，行大修復術",5],["B0292","B","上肢神經，手腕隧道症候群，行放鬆術單側神經纖維鬆解法",4],["B0293","B","上肢神經，手腕隧道症候群，行放鬆術雙側神經纖維鬆解法",5],["B0294","B","上肢神經損害，行單一移植顯微手術",5],["B0295","B","上肢神經損害，行多處移植顯微手術",6],["B0296","B","上肢神經損害，行神經束修補及神經血管移植術",7],["B0297","B","上肢神經損害陷入性症候群，行單側減壓法",4],["B0298","B","上肢神經損害陷入性症候群，行雙側減壓法",5],["B0299","B","上頜骨之LefortIII骨折，行骨斷離術",8],["B0300","B","上頜骨之複雜性LefortI骨折，行復位及固定術",7],["B0301","B","上頜骨之LefortII骨折，行復位及固定術",7],["B0302","B","上頜骨之LefortIII骨折，經顱顏之復位及固定術",8],["B0303","B","上頜骨切除或半上頜骨切除術",6],["B0304","B","上頜骨節段性骨切除術或單一骨斷離術",6],["B0305","B","上頜骨兩個不完全齒槽裂開，行骨移植術",6],["B0306","B","上頜骨（齒槽邊緣除外）及或斷骨，行完全骨切開或切除術",7],["B0307","B","下顎骨及上頜骨各種病變，行切開術及節段性切開術合併有／無移植術",8],["B0308","B","下肢肌肉膿瘍引流術",2],["B0309","B","下肢肌肉斷裂，行修復術",3],["B0310","B","下肢肌肉各種病變，廣泛性切除術",3],["B0311","B","下肢肌肉各種病變，邊緣性切除術",2],["B0312","B","四頭肌或下肢肌腱斷裂，修復術",4],["B0313","B","上肢肌肉深處膿瘍引流術",2],["B0314","B","上肢肌肉斷裂，行修復術",3],["B0315","B","上肢肌肉各種病變，廣泛性切除術",3],["B0316","B","上肢肌肉各種病變，邊緣性切除術",2],["B0317","B","骨骼肌肉系統之混合組織移植術",8],["B0318","B","骨骼肌肉系統，Steinmann針植入術",1],["B0319","B","骨骼肌肉系統，Steinmann針拔除術",1],["B0320","B","指骨骨折及脫臼，切開復位並固定術",3],["B0321","B","骨折延遲癒合重建手術",6],["B0322","B","指甲感染或傷害，行指甲切除術",2],["B0323","B","脊柱骨折及脫臼，切開復位並固定術",7],["B0324","B","脊柱感染，前引流及融合術",7],["B0325","B","脊柱椎間盤突出，行化學核溶解術",4],["B0326","B","脊柱椎板切除術或切開術並切除椎間盤",7],["B0327","B","脊柱空洞性脊髓炎，行椎間板切除及後減壓引流術",7],["B0328","B","脊柱各種病變，去壓迫性椎板切除術",7],["B0329","B","脊椎骨各種病變，神經根溶解術涉及骨髓的神經椎裸露術",6],["B0330","B","脊柱骨折脫臼，椎板修復術",7],["B0331","B","脊椎融合術",7],["B0332","B","下肢屈側肌腱斷裂，修復術［單一］",3],["B0333","B","下肢屈側肌腱斷裂，修復術［多處］",4],["B0334","B","上肢伸側肌腱黏連，行肌腱黏連切開術［單一］",5],["B0335","B","上肢伸側肌腱黏連，行肌腱黏連切開術［多處］",6],["B0336","B","上肢伸側肌腱受傷，行修復術［單一］",3],["B0337","B","上肢神經損害陷入性症候群，行鬆解神經減壓法或易位或神經纖維鬆解法",5],["B0338","B","上肢神經Guyon氏隧道症候群，行單個神經鬆解法",4],["B0339","B","上肢神經Guyon氏隧道症候群，行雙側神經鬆解法",5],["B0340","B","上肢神經受損，行顯微手術修復術［單一］",5],["B0341","B","上肢神經受損，行顯微手術修復術［多處］",6],["B0342","B","頭骨骨折，行開放性復位及內固定術",4],["B0343","B","髕骨復發性脫臼或軟骨軟化症，行重建手術",5],["B0344","B","髕骨切除術",4],["B0345","B","骨盆骨折，行開放性復位及內固定術",6],["B0346","B","骨盆骨折［雙柱］，行開放性復位及內固定術",7],["B0347","B","橈骨及尺骨骨折或脫臼，開放性復位及內固定術",5],["B0348","B","橈骨及尺骨骨折，延遲癒合或不癒合行重建術",6],["B0349","B","橈骨骨頭切除術",4],["B0350","B","橈骨變形，骨切除術",6],["B0351","B","肩衝撞症候群，行前肩峰關節成形術",5],["B0352","B","肩衝撞症候群，行前關節旋轉成形術",6],["B0353","B","肩關節化膿性關節炎或積水，行關節切開術",4],["B0354","B","肩關節各種病變，行半關節成形術",7],["B0355","B","肩部皮膚缺損，行轉位皮瓣手術",5],["B0356","B","肩部皮膚缺損，行神經血管島狀移植片手術",6],["B0357","B","上肢皮膚神經性瘤或血管瘤切除術",2],["B0358","B","上肢皮膚開放性傷口，行腐肉去除術",2],["B0359","B","軟組織惡性腫瘤，廣泛切除並以顯微手術重建",8],["B0360","B","下肢軟組織攣縮，行放鬆手術",4],["B0361","B","下肢軟組織攣縮，行放鬆手術［大］",5],["B0362","B","下肢軟組織良性腫瘤，行廣泛性切除術",5],["B0363","B","下肢軟組織惡性腫瘤，根除術",7],["B0364","B","下肢軟組織開放性傷口或感染，行腐肉去除術",2],["B0365","B","下肢軟組織良性小腫瘤，在局部麻醉下切除",1],["B0366","B","下肢軟組織良性小腫瘤，在全身麻醉下切除",2],["B0367","B","下肢軟組織腫瘤或腫瘤樣病灶，邊緣性切除術",3],["B0368","B","下肢軟組織各種病變，行放鬆術［小］",4],["B0369","B","下肢軟組織各種病變，行放鬆術［大］",5],["B0370","B","上肢軟組織良性腫瘤，行廣泛性切除術",5],["B0371","B","上肢軟組織惡性腫瘤，根除術",7],["B0372","B","上肢軟組織惡性腫瘤，行廣泛性切除術",6],["B0373","B","手掌內膿瘍引流術",3],["B0374","B","脊柱變形，矯正性骨切開術",7],["B0375","B","上肢伸側肌腱受傷，行修復術［多處］",4],["B0376","B","上肢屈側肌腱黏連，行切開術［單一］",5],["B0377","B","上肢屈側肌腱黏連，行切開術［多處］",6],["B0378","B","上肢屈側肌腱損傷，行移植術［單一］",6],["B0379","B","上肢屈側肌腱損傷，行移植術［多處］",7],["B0380","B","上肢屈肌肌腱受傷修復術［單一］",4],["B0381","B","上肢屈肌肌腱受傷修復術［多處］",5],["B0382","B","上肢屈肌肌腱行肌腱移植術",4],["B0383","B","腓骨肌腱不完全脫位重建術",5],["B0384","B","上肢肌腱卡住或陷住行滑車重建手術",4],["B0385","B","上肢肌腱緊縮行切開術",3],["B0386","B","上肢肌腱行肌腱移植術",5],["B0387","B","上肢腱鞘狄魁文氏阻塞性腱鞘炎行單側矯正術",4],["B0388","B","上肢腱鞘狄魁文氏阻塞性腱鞘炎行雙側矯正術",5],["B0389","B","上肢腱鞘囊腫行神經節或絨毛結節滑膜炎切除術",3],["B0390","B","上肢腱鞘腱鞘炎引流術［單一］",2],["B0391","B","上肢腱鞘腱鞘炎引流術［多處］",3],["B0392","B","上肢腱鞘板機指行放鬆手術［單一］",3],["B0393","B","上肢腱鞘板機指行放鬆手術［多處］",4],["B0394","B","大拇指變形矯正術",5],["B0395","B","大拇指麻痺行對抗肌整形術",5],["B0396","B","大拇指各種病變，行顯微重建手術",8],["B0397","B","大拇指各種病變，以其他手指重造拇指",7],["B0398","B","股骨骨折，行開放性復位及使用髓內釘固定術",6],["B0399","B","股骨骨折，行開放性復位及使用鋼板及螺釘內固定術",6],["B0400","B","腳趾截趾術［單一］",2],["B0401","B","腳趾截趾術［多處］",3],["B0402","B","腳趾各種病變，行關節固定術",3],["B0403","B","上肢腦性麻痺，行大重建術",5],["B0404","B","上肢變形，行骨及軟組織重建術",6],["B0405","B","上肢缺血，行筋膜切開術",3],["B0406","B","上肢重大缺損，行伴隨組織移植術",8],["B0407","B","上肢神經受傷或缺血行多處肌腱移植術",6],["B0408","B","上肢外傷，行再植術",8],["B0409","B","上肢行截肢術",6],["B0410","B","上肢行游離肌肉移植術",8],["B0411","B","上肢行上臂四分之一的截肢術",7],["B0412","B","上肢血管受損，血管重接手術",5],["B0413","B","上肢小靜脈修復［單一］",5],["B0414","B","大血管阻塞或損害，以自體靜脈移植修復",6],["B0415","B","顴骨骨折抬起術",3],["B0416","B","上肢小靜脈修復［多處］",6],["B0417","B","顯微骨骨折，骨切除術",6],["B0418","B","顴骨骨折探索並固定術",5],["C0419","C","支氣管，經支氣管移除異物",3],["C0420","C","支氣管，經支氣管切開除異物",5],["C0421","C","支氣管各種病變，支氣管重建術",6],["C0422","C","支氣管各種病變，雷射手術",4],["C0423","C","橫膈腫瘤切除術",6],["C0424","C","橫膈腫瘤切除術及肺臟邊緣切除術",7],["C0425","C","肋骨骨折手術",6],["C0426","C","喉部氣管手術",6],["C0427","C","喉腫瘤或各種病變行切除術［一半或部份或全部］",6],["C0428","C","喉腫瘤或各種病變行喉切除術並根除病灶",7],["C0429","C","喉各種病變，切片檢查",2],["C0430","C","喉各種病變，直接檢查法及腫瘤切除",3],["C0431","C","喉及氣管各種病變，雷射手術",4],["C0432","C","喉及氣管各種病變，顯微鏡手術不包括重建",6],["C0433","C","喉及氣管各種病變，整形手術",6],["C0434","C","肺各種病變行肺切除或肺葉切除或節段切除或多大切除術",5],["C0435","C","肺各種病變，楔狀切除術",4],["C0436","C","口腔雷射治療",3],["C0437","C","胸腔積膿，肋骨切除與開放式引流術",3],["C0438","C","胸腔病變行胸部切開探查合併有或無組織切片",2],["C0439","C","胸壁腫瘤切除術",7],["C0440","C","胸腔各種病變開胸進行肺、支氣管或縱膈腔切除",5],["C0441","C","胸腔各種病變完全胸腔整形術",6],["C0442","C","胸腔各種病變，階段性胸腔整形術［每一階段］",5],["C0443","C","胸腔各種病變探查開胸術，合併有或無組織切片",4],["C0444","C","胸腔各種病變開胸術，合併肺部剝外皮法",6],["C0445","C","氣管異物去除術",2],["C0446","C","氣管各種病變，氣管重建術",6],["C0447","C","氣管食道廔管結紮與分離術",6],["C0448","C","氣管各種病變雷射治療",4],["C0449","C","鼻各種病變雷射手術",3],["D0450","D","腹部主動脈瘤切除及血管移植術",7],["D0451","D","胸部主動脈瘤切除及血管移植術",7],["D0452","D","大動脈各種病變繞道術移植術",8],["D0453","D","大動脈各種病變，行動靜脈內貫注繞道術或移植術",4],["D0454","D","大動脈各種病變行結紮術［包括人工動靜脈分流修補］",3],["D0455","D","大動脈各種病變動靜脈分流去除術",2],["D0456","D","大動脈各種病變經動脈行成形術",4],["D0457","D","四肢動脈栓塞，行動脈內膜刮除術",5],["D0458","D","股及腸動脈栓塞，行動脈內膜刮除術",4],["D0459","D","其它動脈栓塞，行動脈內膜刮除術",6],["D0460","D","遠端肢體及手指動脈顯微血管修補術",6],["D0461","D","上腹動脈各種病變，經腹血管結紮術",4],["D0462","D","大動脈動脈瘤切除和植入術",6],["D0463","D","大動脈外傷修補術",5],["D0464","D","動脈栓塞行血栓摘取術",4],["D0465","D","顳動脈組織切片",3],["D0466","D","深股動脈狹窄，行成形術",5],["D0467","D","肺動脈栓塞，經人工心肺機行肺栓塞切除術",7],["D0468","D","心房性心律不整行心律不整外科手術",7],["D0469","D","心室性心律不整行心律不整外科手術",8],["D0470","D","冠狀動脈疾病血管攝影術",4],["D0471","D","冠狀動脈疾病行冠狀動脈成形術",5],["D0472","D","冠狀動脈疾病行冠狀動脈繞道移植手術",7],["D0473","D","心臟，心律調整器置放術或更換術",3],["D0474","D","心臟，左心室動脈瘤切除術無冠狀動脈繞道手術",7],["D0475","D","心臟心包膜病變，行心包膜切除術",5],["D0476","D","心臟近端主動脈瘤，主動脈置換術合併冠狀動脈重置術",8],["D0477","D","心臟，心臟移植手術",8],["D0478","D","心臟，心導管檢查",3],["D0479","D","心臟，心瓣膜行開心手術［1個瓣膜］",7],["D0480","D","心臟，心瓣膜行開心手術［2個或2個瓣膜以上］",8],["D0481","D","心和肺移植術",8],["D0482","D","下腔靜脈摺疊術或結紮術",6],["D0483","D","靜脈，動靜脈廔管剝離及結紮術",4],["D0484","D","靜脈曲張，雙側取除或切除或多處結紮",5],["D0485","D","靜脈曲張高位結紮和完全剝離或隱靜脈切除",4],["D0486","D","靜脈曲張，筋膜下深穿透靜脈結紮術［單一］",3],["D0487","D","腹部主動脈瘤破裂，切除及血管移植術",7],["D0488","D","胸腹主動脈瘤，切除及血管移植術",8],["D0489","D","主動脈各種病變主動脈內氣球植入或去除術",3],["D0490","D","動靜脈廔管修復手術",6],["D0491","D","動靜脈廔管切除術［大］",7],["D0492","D","動靜脈廔管切除術［小］",5],["D0493","D","大動脈缺損行動脈移植修補術",6],["D0494","D","大動脈損傷或切除行動脈吻合術",6],["D0495","D","大動脈損傷或切除行顯微血管移植術",7],["D0496","D","大動脈各種病變行動靜脈廔管創造術",4],["D0497","D","大動脈各種病變行動靜脈分流手術［外層］",3],["D0498","D","大動脈各種病變行股下、股或鎖骨下股動脈繞道術",6],["D0499","D","胸部大血管創傷行大血管修補術",5],["D0500","D","靜脈曲張，筋膜下深穿透靜脈結紮術［多處］",4],["D0501","D","靜脈各種病變，動靜脈分流［外層］",3],["D0502","D","靜脈各種病變，繞道或移植術",6],["D0503","D","靜脈各種病變，結紮（包括人工動靜脈廔管的修復）",3],["D0504","D","靜脈各種病變，動靜脈分流切除術",2],["D0505","D","靜脈各種病變，隱靜脈至股靜脈繞道植入術",5],["D0506","D","靜脈，遠端肢體及指靜脈行顯微修補術",6],["D0507","D","大靜脈外傷行修補術",5],["D0508","D","門靜脈高血壓行繞道術",6],["E0509","E","後腹腔淋巴結部份切除術",5],["E0510","E","臉及頸部淋巴囊腫切除術［小］",4],["E0511","E","臉及頸部淋巴囊腫切除術［中］",5],["E0512","E","臉及頸部淋巴囊腫切除術［大］",6],["E0513","E","淋巴囊腫廣泛性切除合併有或無胸腔切開",6],["E0514","E","淋巴血管擴張，部份切除",3],["E0515","E","淋巴血管擴張，部份根除術",5],["E0516","E","淋巴水腫，淋巴管切除術［小］",3],["E0517","E","淋巴水腫，淋巴管切除術［中］",4],["E0518","E","淋巴水腫，淋巴管切除術［大］",5],["E0519","E","淋巴水腫，淋巴管切除術［大且深］",6],["E0520","E","淋巴水腫淋巴管切除術重大切除和移植術",7],["E0521","E","淋巴水腫淋巴管切除術［廣泛且複雜］",8],["E0522","E","淋巴水腫淋巴靜脈吻合顯微手術",8],["E0523","E","骨髓各種病變，診斷性抽吸術",2],["E0524","E","骨髓各種病變，骨髓移植術",6],["E0525","E","脾外傷行切除術",6],["E0526","E","扁桃腺引流術",2],["E0527","E","扁桃腺腫瘤切除並重建",7],["E0528","E","扁桃腺合併有或無腺體切除術",4],["E0529","E","腋下各種病變淋巴結切除術",4],["E0530","E","腋下各種病變淋巴結根除術",5],["E0531","E","頭部各種病變淋巴切片手術",3],["E0532","E","頭部各種病變淋巴結部份阻斷剝離",4],["E0533","E","頸部各種病變淋巴結部份根治阻斷剝離",6],["E0534","E","腹股溝淋巴結部份切除術",4],["E0535","E","腹股溝淋巴結根除術",5],["F0536","F","腹腔黏連行分離術",4],["F0537","F","剖腹探查診斷淋巴瘤期別合併脾切除、肝及淋巴結切片",5],["F0538","F","腹腔多發性破裂，行大修補及切除術",7],["F0539","F","腹腔復發性腹腔內腫瘤行切除術",7],["F0540","F","腹腔內臟破裂，簡單修補",4],["F0541","F","肛門腫瘤，腹部會陰切除術",7],["F0542","F","肛門各種病變行肌肉黏膜切片檢查",2],["F0543","F","膽道各種病變，總膽管十二指腸切開或總膽管切開術",5],["F0544","F","膽道各種病變，總膽管切開［僅總膽管探測］",6],["F0545","F","膽道各種病變，總膽管空腸切開術",5],["F0546","F","膽道各種病變，肝管空腸切開術",7],["F0547","F","膽道各種病變，總膽管鏡手術",2],["F0548","F","膽道各種病變經十二指腸括約肌形成術或括約肌切開術",6],["F0549","F","結腸造口術或盲腸造口術",5],["F0550","F","結腸病變，結腸切除及再吻合術",6],["F0551","F","結腸各種結腸病變結腸切除術",6],["F0552","F","十二指腸外傷行繞道手術",5],["F0553","F","十二指腸潰瘍，部份胃切除術",6],["F0554","F","十二指腸腫瘤行胃及十二指腸切除術",7],["F0555","F","十二指腸行迷走神經切開［所有種類］",6],["F0556","F","十二指腸各種病變行切除或十二指腸切開術",6],["F0557","F","食道狹窄行擴張術",3],["F0558","F","食道腫瘤行Allison/Ivor-Lewis手術",8],["F0559","F","食道腫瘤行全食道切除術",8],["F0560","F","食道腫瘤行胃或腸繞道手術",6],["F0561","F","食道腫瘤行Celestin管植入術",4],["F0562","F","食道腫瘤雷射閃電治療法",5],["F0563","F","腹腔各種病變，剖腹探查術",4],["F0564","F","腹腔各種病變剖腹探查術合併造口或胃小腸造口",5],["F0565","F","腹腔扭結復位術",4],["F0566","F","腹壁上腹或臍疝氣修補術",4],["F0567","F","腹壁腹股溝或股疝氣行雙側縫合術",4],["F0568","F","腹壁腹股溝或股疝氣行單側縫合術",3],["F0569","F","腹側或手術切口處復發性疝氣修補術",5],["F0570","F","闌尾腫瘤，右側結腸切除術",6],["F0571","F","闌尾各種病變行闌尾切除術合併有或無引流",4],["F0572","F","肛門肛門直腸脫垂行根治手術",5],["F0573","F","肛門肛門直腸脫垂行根治手術合併腸切除術",7],["F0574","F","肛門裂行切除或內括約肌切開術",3],["F0575","F","肛門或肛門廔管［高位］廔管切除和結腸造口術",5],["F0576","F","肛門或肛門廔管［低或高位］廔管切除術",3],["F0577","F","肛門冷凍治療",2],["F0578","F","肛門痔核雷射切除術",3],["F0579","F","肛門肛門外贅物切除術",2],["F0580","F","肛門失禁手術",5],["F0581","F","肛門會陰膿瘍行碟狀挖空法或引流",3],["F0582","F","肛門狹窄行擴創術",2],["F0583","F","肛門狹窄行修補術",4],["F0584","F","口腔深部膿瘍引流術",3],["F0585","F","口腔表淺膿瘍引流術",2],["F0586","F","口腔深部異物切除術",4],["F0587","F","口腔白斑部份切除術",2],["F0588","F","口腔惡性腫瘤廣泛切除及重大重建術",7],["F0589","F","口腔黏膜囊腫或舌下囊腫行切除術",3],["F0590","F","口腔唇腫瘤切除術",3],["F0591","F","口腔小軟組織腫瘤切除術",2],["F0592","F","口腔黏膜各種病變冷療手術",3],["F0593","F","口腔各種病變側咽切開併舌切除",5],["F0594","F","口腔各種病變側咽切開術併舌切除和重建",7],["F0595","F","口腔各種病變膿瘍切開探查術",2],["F0596","F","慢性胰臟炎行胰管至腸吻合術",6],["F0597","F","胰腫瘤或囊腫行胃或腸吻合術",5],["F0598","F","胰腫瘤三條繞道手術",6],["F0599","F","胰各種病變行遠端胰切除術",6],["F0600","F","胰各種病變行Whipple手術或全切除術",8],["F0601","F","食道靜脈曲張食道橫切術",6],["F0602","F","食道靜脈曲張食道橫切術及脾切除術",7],["F0603","F","食道靜脈曲張胃、食道血管切除術及食道橫切術",8],["F0604","F","食道靜脈曲張經胃行切除術",6],["F0605","F","食道各種病變經頸部行食道切除術",7],["F0606","F","食道憩室切除術",4],["F0607","F","膽囊各種病變行膽囊切除術合併總膽管切開或十二指腸切開探查",6],["F0608","F","腸穿孔行縫合術",4],["F0609","F","腸套疊剖腹探查及復位術",4],["F0610","F","腸套疊液體復位術",3],["F0611","F","腸套疊切除術",5],["F0612","F","Meckel氏憩室切除術",4],["F0613","F","唇各種病變，唇紅線切除術或完全性橫狀切除術合併修復",3],["F0614","F","骨盆腔膿瘍，經腹引流術",4],["F0615","F","肝損傷或腫瘤，擴張性的肝切除術［5節段或更多］",8],["F0616","F","肝各種病變，肝葉切除術［3~4節段］",7],["F0617","F","肝各種病變，部份肝葉切除或節段切除［1~2節段］",6],["F0618","F","肝外傷或腫瘤，行肝動脈結紮術",5],["F0619","F","肝外傷，肝裂傷修補術［大］",7],["F0620","F","肝外傷，肝裂傷修補術［小］",5],["F0621","F","肝，經皮膚肝組織切片",2],["F0622","F","肝各種病變，行楔狀或局部切除術",5],["F0623","F","口腔表淺異物切除術",2],["F0624","F","口腔內腫瘤行下頜和淋巴結根治性切除術",8],["F0625","F","口腔白斑廣泛切除和皮膚移植術",4],["F0626","F","口腔黏膜囊腫或舌下囊腫行囊形縫合術",2],["F0627","F","胰各種病變外引流術",4],["F0628","F","腮腺腫瘤切除術",6],["F0629","F","腮腺結石移除術",3],["F0630","F","腮腺外傷修補或重植入術",6],["F0631","F","腮腺腫瘤全腮腺切除併旁組織切除及皮片重建",7],["F0632","F","腮腺腫瘤全腮腺切除併保全面神經或頸部根除術",7],["F0633","F","直腸狹窄雷射治療",2],["F0634","F","直腸腫瘤雷射手術或內視鏡閃電治療法",4],["F0635","F","直腸各種病變腹會陰全切除併結腸肛門吻合術",7],["F0636","F","直腸各種病變Hartmann氏手術",6],["F0637","F","後腹腔膿瘍引流術",4],["F0638","F","後腹腔腫瘤切除術",6],["F0639","F","小腸切開造口術",5],["F0640","F","小腸各種病變插管合併有或無切片",2],["F0641","F","小腸各種病變切除術",5],["F0642","F","小腸廔管切除術",4],["F0643","F","胃切除後合併症行修補性胃切除術",6],["F0644","F","胃幽門狹窄行幽門成形術",4],["F0645","F","胃腫瘤行胃空腸吻合術",5],["F0646","F","胃潰瘍行內視鏡雷射凝血術",5],["F0647","F","胃潰瘍行各種迷走神經切除術",5],["F0648","F","胃各種病變行部份或次全胃切除術",7],["F0649","F","胃各種病變全或近端胃切除合併有或無脾切除術",8],["F0650","F","胃各種病變楔狀切除術",5],["F0651","F","舌癌舌切除併根治性頸部剝離術",7],["F0652","F","舌各種病變部份切除術",4],["G0653","G","全膀胱切除術",7],["G0654","G","膀胱廔管關閉矯正術",6],["G0655","G","腎結石碎石術或腎結石切開術",5],["G0656","G","腎囊腫切除術",4],["G0657","G","腎盂及輸尿管聯合處阻塞行腎盂成形術或輸尿管切開術",6],["G0658","G","腎，化膿性腎炎或腎周圍膿瘍行引流術",4],["G0659","G","腎，化膿性腎炎行腎切開或腎盂造口術",4],["G0660","G","腎切除術或腎部分切除術",6],["G0661","G","腎臟經皮膚切片",2],["G0662","G","腎臟開刀切片",4],["G0663","G","腎剖開探查術",4],["G0664","G","輸尿管結石超音波碎石術或切開術",5],["G0665","G","膀胱後天性膀胱頸攣縮楔狀切除術",4],["G0666","G","膀胱結石切除術或碎石洗出術或超音波碎石術",3],["G0667","G","膀胱皮膚廔管關閉手術",3],["G0668","G","膀胱憩室切除術",4],["G0669","G","膀胱脫垂或外翻脫位行括約肌重建手術",8],["G0670","G","膀胱尿失禁矯正術",6],["G0671","G","膀胱腫瘤前骨盆內臟剜除術［女性］",7],["G0672","G","膀胱各種病變利用腸壁行膀胱擴大整形術",7],["G0673","G","膀胱各種病變部份切除術",4],["G0674","G","輸尿管經皮輸尿管切開術",3],["G0675","G","輸尿管先前分離行矯正術",7],["G0676","G","輸尿管全切除術",7],["G0677","G","輸尿管復位性輸尿管成形術",6],["G0678","G","輸尿管腸道植入術",6],["G0679","G","尿道憩室切除術",4],["G0680","G","尿道廔管關閉術",3],["G0681","G","尿道外傷修補及前尿道之尿道成形術",5],["G0682","G","尿道狹窄行尿道狹窄切開術",2],["G0683","G","尿道脫垂切除術",2],["G0684","G","尿道狹窄行尿道切開術",3],["G0685","G","尿道廔管關閉術",5],["G0686","G","尿道各種病變行前尿道成形術",5],["G0687","G","尿道各種病變行切除術",4],["G0688","G","尿道各種病變經恥骨行後尿道成形術",6],["G0689","G","尿道各種病變行尿道固定術",4],["G0690","G","尿道各種病變行尿道切開術",3],["H0691","H","睪丸各種病變睪丸切除合併完全精索切除術",4],["H0692","H","輸精管各種病變輸精管副睪丸切開術",5],["H0693","H","輸精管精索靜脈切除手術",3],["H0694","H","陰莖鐳射治療",2],["H0695","H","陰莖撕裂傷行修補術（包括海綿體修補）",3],["H0696","H","陰莖嚴重撕裂傷行修補術",5],["H0697","H","陰莖重建術［第一期］",7],["H0698","H","陰莖重建術［第二期］",6],["H0699","H","陰莖截肢行顯微血管再連接術",8],["H0700","H","陰莖腫瘤行部份之截肢",5],["H0701","H","陰莖腫瘤行全部之截肢",7],["H0702","H","陰莖腫瘤行全部之截肢及阻斷剝離術",8],["H0703","H","陰莖各種病變切除術",2],["H0704","H","前列腺膿瘍經恥骨後或內視鏡引流術",4],["H0705","H","前列腺內視鏡切片檢查",3],["H0706","H","開放性前列腺切除術",5],["H0707","H","開放性全前列腺切除術",7],["H0708","H","精液囊腫切除術",2],["H0709","H","睪丸腫瘤後腹腔淋巴結剝離併睪丸切除術",6],["H0710","H","睪丸各種病變行組織切片或探測修補或成形術",2],["H0711","H","睪丸各種病變睪丸切除術",3],["H0712","H","輸精管各種病變輸精管切除術",2],["H0713","H","輸精管副睪丸切開術［顯微手術］",6],["H0714","H","輸精管以顯微手術行探查術及睪丸切片",6],["I0715","I","乳房腫塊［多發或雙側］切除術",3],["I0716","I","乳房腫塊［單一］切除術",2],["I0717","I","惡性乳房腫瘤行乳房節段切除術",3],["I0718","I","惡性乳房腫瘤行乳房節段切除併頸淋巴結廓清術",5],["I0719","I","改良性根治乳房切除或簡單乳房切除併淋巴廓清",6],["I0720","I","乳房簡單性乳房切除術",5],["I0721","I","乳房簡單性乳房切除並腋下採樣",5],["I0722","I","乳房切片手術",2],["I0723","I","子宮頸閉鎖不全環紮術或去除縫合",3],["I0724","I","尿道狹窄擴張術",2],["I0725","I","子宮頸息肉行切除術或雷射治療",2],["I0726","I","子宮良性或惡性病變全子宮切除合併輸卵管切除",5],["I0727","I","子宮闊韌帶腫瘤及慢性發炎行子宮切除術",5],["I0728","I","子宮纖維瘤肌瘤切除［簡單］",4],["I0729","I","子宮纖維瘤肌瘤切除［複雜］",6],["I0730","I","子宮惡性病變行前或後骨盆剜除術",7],["I0731","I","子宮惡性病變行擴大性子宮切除術",6],["I0732","I","子宮惡性病變行全骨盆剜除術",8],["I0733","I","子宮惡性病變行Wertheim's手術",7],["I0734","I","子宮脫垂行陰道子宮切除合併有或無骨盆壁修補",5],["I0735","I","子宮破裂修補術［簡單］",4],["I0736","I","子宮破裂修補術［複雜］",5],["I0737","I","子宮各種病變行擴張及刮除術",3],["I0738","I","子宮各種病變行陰道鏡檢查、切片或透熱法/冷凍/雷射",3],["I0739","I","陰道腸疝氣修補或經腹腔行陰道懸吊術",5],["I0740","I","陰道廔管修補術［複雜］",6],["I0741","I","陰道廔管修補術［簡單］",5],["I0742","I","陰道異物切除術",2],["I0743","I","陰道嵌頓性子宮托切除術",3],["I0744","I","陰道裂傷擴創術及縫合",2],["I0745","I","陰道惡性病變完全切除術",5],["I0746","I","陰道惡性病變部份切除術",4],["I0747","I","陰道膿瘍經陰道鏡切開和引流",2],["I0748","I","陰道脫垂陰道鏡縫合併子宮頸切除術",4],["I0749","I","陰道脫垂陰道鏡縫合併骨盆壁修補",4],["I0750","I","陰道脫垂行閉塞術",4],["I0751","I","陰道直腸疝氣修補術",4],["I0752","I","陰道單純性腫瘤或Gartner氏囊腫切除術",3],["I0753","I","陰道應力性失禁行懸吊或聯合會陰手術",5],["I0754","I","陰道各種病變切片",2],["I0755","I","女陰膿瘍切開引流術",2],["I0756","I","女陰巴氏腺囊腫切除使用雷射",3],["I0757","I","女陰巴氏腺囊腫切除無使用雷射",3],["I0758","I","女陰巴氏腺囊腫切開使用雷射袋形縫合",2],["I0759","I","女陰巴氏腺囊腫切開無使用雷射袋形縫合",2],["I0760","I","女陰部血腫排除術［簡單］",2],["I0761","I","女陰陰唇異常整型術",2],["I0762","I","女陰部裂傷擴創及縫合術［複雜］",3],["I0763","I","女陰部裂傷擴創及縫合術［簡單］",2],["I0764","I","女陰部惡性病變行女陰根除術",7],["I0765","I","女陰部惡性病變行女陰切除術［使用雷射］",6],["I0766","I","女陰部惡性病變行女陰切除術［無使用雷射］",5],["I0767","I","女陰部皮脂囊腫或上皮囊腫切除術",1],["I0768","I","女陰部雷射治療",2],["I0769","I","輸卵管或卵巢切除手術",4],["I0770","I","陰道應力性失禁行凱利氏手術",4],["J0771","J","腎上腺各種病變切片或切除術",7],["J0772","J","副甲狀腺各種病變切除術",6],["J0773","J","副甲狀腺各種病變再探查術",7],["J0774","J","腦下垂體病變經蝶竇行腦下垂體切除併鼻中隔切除移植",8],["J0775","J","甲狀腺細針切片",1],["J0776","J","甲狀腺腫瘤切片手術",4],["J0777","J","甲狀腺各種病變行半甲狀腺切除或部份切除",5],["J0778","J","甲狀腺各種病變行全或次全甲狀腺切除術",6],["J0779","J","甲狀腺各種病變行全或次全切除併頸部淋巴結阻斷剝離",7],["K0780","K","頸動脈動脈瘤或動靜脈廔管結紮術",6],["K0781","K","頸動脈阻塞行動脈內外頸動脈繞道術",7],["K0782","K","頸動脈粥狀硬化行動脈內膜切除術",7],["K0783","K","頸動脈動脈體瘤切除術",7],["K0784","K","聽神經腫瘤或小腦橋腦角腫瘤切除術",8],["K0785","K","腦血管瘤或動靜脈畸形切除術",7],["K0786","K","腦血管瘤或動靜脈畸形切除術及外囊加強",7],["K0787","K","頸動脈—海綿竇廔管顱外和顱內夾除術",7],["K0788","K","腦膿瘍行開顱引流術",7],["K0789","K","水腦行矯正術或引流管移除術",5],["K0790","K","水腦行脊髓蛛網膜下腔分流術",6],["K0791","K","水腦及其它病變行腦室心房分流術或腦室腹腔分流術",5],["K0792","K","顱內血腫顱骨切除術及引流術",6],["K0793","K","顱內大腦外病變行顱骨切開及清除術或半球切除術",8],["K0794","K","精神病因素行額葉白質切除術或全額葉切開術",7],["K0795","K","腦各種病變行蒼白球化學切除術或立體定位手術",7],["K0796","K","水腦行外腦室引流術",4],["K0797","K","腦脊髓膜膨出以皮瓣或Z形皮瓣行廣泛修補術",6],["K0798","K","神經缺陷行末稍神經移植術",6],["K0799","K","神經各種病變初級及次級縫合術",4],["K0800","K","皮膚神經外傷初級縫合術",4],["K0801","K","顏面神經乳突部陷入行減壓術",6],["K0802","K","顏面神經麻痺行游離筋膜和神經移植［第一階段］",4],["K0803","K","顏面神經各種病變合併顱中窩及經乳突顏面神經減壓術",8],["K0804","K","表層末稍神經腫瘤切除術",3],["K0805","K","交感神經各種病變行交感神經切除術［單側］",6],["K0806","K","尺骨神經陷入行神經移位術",5],["K0807","K","臂神經叢外傷行探查術",7],["K0808","K","複雜性頭顱骨折合併硬腦膜穿透及腦受傷手術",7],["K0809","K","顱骨缺陷行頭顱成形術［小］",5],["K0810","K","顱骨骨折合併鼻漏或耳漏行顱骨整形術及修補術",7],["K0811","K","顱內出血頭顱穿洞術［雙側］",6],["K0812","K","脊髓血管瘤或動靜脈畸形行切除術及外囊加強",7],["K0813","K","脊髓難治性疼痛經皮脊髓切開術",6],["K0814","K","脊神經各種病變神經分離性神經阻斷術",4],["K0815","K","水腦行腦室—腦池貫通術",7],["K0816","K","顱內腫瘤活體切片合併減壓或經開顱移除",7],["K0817","K","顱內腫瘤切除術",7],["K0818","K","顱內膿瘍或顱內囊腫活體切片或頭顱穿洞引流",6],["K0819","K","腦部腫瘤經頭顱穿洞行腦室穿刺術",5],["K0820","K","顱骨各種病變以Ommaya貯存器植入術",5],["K0821","K","腦和脊髓蛛網膜囊腫手術切除",7],["K0822","K","腦脊髓膜膨出囊狀切除術",5],["K0823","K","神經各種病變活體切片",2],["K0824","K","顱內神經各種病變行微細血管減壓術或神經切斷術",7],["K0825","K","手、指神經外傷行初級修復術",3],["K0826","K","顏面神經麻痺行游離筋膜移植",5],["K0827","K","顏面神經麻痺行游離筋膜和神經移植［第二階段］",8],["K0828","K","深層末稍神經腫瘤切除術",5],["K0829","K","交感神經各種病變行交感神經切除術［雙側］",7],["K0830","K","三叉神經節神經痛酒精注射或神經切開術",5],["K0831","K","腦下垂體各種病變經鼻行腦下垂體或腫瘤切除術",7],["K0832","K","顱骨複合性骨折無硬腦膜穿透行手術治療",6],["K0833","K","顱骨缺陷行頭顱成形術［大］",6],["K0834","K","顱骨粉碎性或凹陷性骨折行抬高術",6],["K0835","K","顱內出血行骨成形性開顱術或廣泛性顱骨切除術",7],["K0836","K","顱內出血頭顱穿洞術［單側］",5],["K0837","K","脊髓難治性疼痛酒精或酚注射",4],["K0838","K","脊神經根各種病變神經根分離包括脊神經根裸露術",6],["L0839","L","前房青光眼行治療性或診斷性穿刺術",2],["L0840","L","眼前房各種病變玻璃體移除術",4],["L0841","L","眼結膜邊緣腫瘤移除術",2],["L0842","L","眼球結膜黃斑部病變切除術",2],["L0843","L","角膜樹枝狀潰瘍行上皮擴創術",1],["L0844","L","角膜異物移除術",1],["L0845","L","角膜撕裂傷在角膜上行結膜移植術",4],["L0846","L","角膜各種病變行角膜移植及白內障摘出術及水晶體植入術",7],["L0847","L","眼睛因甲狀腺毒症引起突眼行縮肌回縮術［單側］",5],["L0848","L","青光眼過濾與聯合手術",4],["L0849","L","眼內異物從前段移除術",4],["L0850","L","眼穿孔傷併葡萄膜或水晶體或玻璃體嵌頓或脫出修補術",4],["L0851","L","眼各種病變行眼球摘出術［有義眼植入術］",5],["L0852","L","眼各種病變小樑雷射成形術",4],["L0853","L","眼前房出血灌洗術",4],["L0854","L","眼結膜翼狀胬肉移除併結膜移植術",3],["L0855","L","眼結膜結石移除術",1],["L0856","L","眼結膜翼狀胬肉移除術",2],["L0857","L","表層角膜晶體移植術",6],["L0858","L","角膜撕裂傷行結膜環狀切除術或結膜皮瓣修補術",3],["L0859","L","角膜各種病變行移植術",5],["L0860","L","眼睛因甲狀腺毒症引起突眼行縮肌回縮術［雙側］",6],["L0861","L","青光眼行睫狀體冷凍治療或透熱療法",3],["L0862","L","青光眼前房角切開術或小樑切開術",4],["L0863","L","眼穿孔傷修補術［不含眼內組織脫出］",3],["L0864","L","眼各種病變行眼球摘出術［無義眼植入］",5],["L0865","L","眼各種病變行眼球內容物剜出術",3],["L0866","L","眼各種病變眼內傷口再縫合措施",3],["L0867","L","眼瞼黃斑瘤切除術",1],["L0868","L","眼瞼內或外翻［複雜］矯正術［單側一眼瞼］",4],["L0869","L","眼瞼內或外翻［簡單］矯正術［單側一眼瞼］",3],["L0870","L","眼瞼外露行瞼縫合術［永久性］",2],["L0871","L","眼瞼全層撕裂傷修復術",4],["L0872","L","眼瞼下垂Fasanella矯正術［雙側］",5],["L0873","L","眼瞼下垂之上舉肌切除術［雙側］",6],["L0874","L","眼瞼下垂懸吊術［雙側］",6],["L0875","L","眼瞼下垂行瞼縫合術［永久性］",2],["L0876","L","眼瞼單純撕裂傷修復術",2],["L0877","L","眼瞼腫瘤行切除及全層皮膚移植修補術",4],["L0878","L","眼瞼良性腫瘤切除術",2],["L0879","L","眼瞼各種病變以軟骨皮膚或軟骨黏膜移植術",5],["L0880","L","眼瞼各種病變使用全層皮瓣行重建術",6],["L0881","L","虹膜腫瘤切除術",4],["L0882","L","虹膜各種病變行全虹膜切除或虹膜切開術",3],["L0883","L","淚點病變剪斷術",2],["L0884","L","淚腺各種病變以LesterJones導管行淚囊鼻腔造孔術",6],["L0885","L","水晶體白內障摘除合併眼內水晶體植入及小樑切開術",6],["L0886","L","水晶體不成熟白內障以針抽吸移除術",3],["L0887","L","水晶體各種病變第二次水晶體植入術",5],["L0888","L","水晶體各種病變Yag雷射囊內切開術",3],["L0889","L","眼窩腫瘤眼窩內容剜出術及皮瓣重建術",6],["L0890","L","眼眶各種病變經前方途徑行骨切開術",4],["L0891","L","眼窩各種病變行眼窩減壓術［單側］",5],["L0892","L","眼窩各種病變經側方途徑行眼窩切開術",5],["L0893","L","眼窩各種病變以矽狀物行底層或頂端重建術",5],["L0894","L","視網膜剝離部份凸出填補物移除術",3],["L0895","L","複雜的視網膜剝離手術（超過單一填補物／環狀物）",7],["L0896","L","視網膜撕裂病灶行雷射凝固治療",4],["L0897","L","玻璃體各種病變切除術或矽油移除術",5],["L0898","L","玻璃體切除術包括鞏膜切開／矽油填充或大撕開",8],["L0899","L","眼瞼內或外翻矯正術［雙眼］",5],["L0900","L","眼瞼內或外翻［複雜］矯正術［單側兩眼瞼］",4],["L0901","L","眼瞼內或外翻［複雜］矯正術［雙側兩眼瞼］",5],["L0902","L","眼瞼外露行瞼緣縫合術［暫時性］",2],["L0903","L","眼瞼血管瘤行病變內注射術［全程］",4],["L0904","L","眼瞼下垂Fasanella矯正術［單側］",4],["L0905","L","眼瞼下垂之上舉肌切除術［單側］",5],["L0906","L","眼瞼下垂懸吊術［單側］",5],["L0907","L","眼瞼下垂行瞼縫合術［暫時性］",2],["L0908","L","眼瞼霰粒腫切除術",1],["L0909","L","眼瞼腫瘤行切除及局部皮瓣修補術",5],["L0910","L","眼瞼腫瘤刮除術",2],["L0911","L","眼瞼各種病變全層楔狀切除併修補術",4],["L0912","L","眼瞼各種病變全層重建術",6],["L0913","L","虹膜各種病變雷射虹膜切開術",3],["L0914","L","睫狀體各種病變切除手術",4],["L0915","L","淚小管各種病變淚囊鼻腔造孔術",6],["L0916","L","水晶體白內障摘除合併眼內水晶體植入術",5],["L0917","L","水晶體白內障摘除合併小樑切開術",6],["L0918","L","水晶體各種病變行摘除術",5],["L0919","L","水晶體各種病變人工水晶體移除術",3],["L0920","L","眼眶攣縮行重建成形術合併黏膜移植",5],["L0921","L","眼窩腫瘤或異物行剜出或切除術",5],["L0922","L","眼窩各種病變行眼窩減壓術［雙側］",6],["L0923","L","眼窩各種病變行眼窩內剜出術",5],["L0924","L","眼窩各種病變經顱骨行眼眶轉移及軟組織重建",8],["L0925","L","視網膜剝離環狀矽帶移除術",3],["L0926","L","視網膜剝離切除或矯正手術合併單一填補手術",6],["L0927","L","視網膜撕裂病灶透熱法或冷凍治療",4],["L0928","L","玻璃體各種病變行簡單切除術［眼坦部］",7],["L0929","L","玻璃體切除術包括鞏膜切開／晶狀體摘除／雷射",7],["M0930","M","內耳道腫瘤經乳突移除併廣泛性乳突鑿開術",7],["M0931","M","耳變形混合性移除術",3],["M0932","M","耳雙側變形矯正術",5],["M0933","M","耳垂重建術［雙側］",3],["M0934","M","耳部血管瘤或血腫排除術",2],["M0935","M","耳部撕裂傷傷口擴創術",2],["M0936","M","耳部息肉移除術",2],["M0937","M","內耳道腫瘤經顱底移除術",5],["M0938","M","耳單側變形矯正術",4],["M0939","M","耳垂重建術［單側］",2],["M0940","M","耳異物移除併外耳道切開術",2],["M0941","M","耳部［全層］撕裂傷修補術",4],["M0942","M","耳部份截斷行重建術",5],["M0943","M","耳前廔管切除術",3],["M0944","M","耳部皮脂囊腫切除術",2],["M0945","M","耳全截除行階段性重建手術［每一階段］",5],["M0946","M","耳部各種病變行耳道成形術及裂開皮膚的移植",4],["M0947","M","耳部各種病變行鼓膜成形術［耳後或耳端］",4],["M0948","M","耳部各種病變單純鼓膜切開術",2],["M0949","M","耳部各種病變不同的移植至多孔",5],["M0950","M","中耳各種病變行鼓室探查術及切開術",4],["M0951","M","中耳各種病變行經骨切除術",5],["M0952","M","內淋巴囊各種病變經乳突分流術",6],["M0953","M","乳突各種病變行乳突鑿開術［皮層的］",5],["M0954","M","乳突各種病變行乳突切除術併鼓膜成形術",6],["M0955","M","乳突各種病變行乳突洞消除術",5],["M0956","M","鼓膜穿孔行燒灼術或透熱法",2],["M0957","M","鼻部血管瘤或膿瘍排除術",2],["M0958","M","鼻部全層撕裂傷修補術",3],["M0959","M","鼻部息肉［簡單］移除術",2],["M0960","M","鼻部各種病變鼻成形術",4],["M0961","M","鼻各種病變行軟骨皮膚或軟骨黏膜移植",5],["M0962","M","鼻各種病變鼻成形術（僅限於骨隆起修正）",5],["M0963","M","鼻部後鼻腔切片或鼻內鏡檢查",2],["M0964","M","咽部黏連分離術",2],["M0965","M","咽部小囊以內視鏡切除或移除",5],["M0966","M","咽部各種病變皮瓣手術或咽部成形術",6],["M0967","M","咽部各種病變咽部切除術［外側部］併舌切除術",5],["M0968","M","額竇各種病變經外部手術",6],["M0969","M","鼻竇異物或其它病變行鼻內手術或異物移除",3],["M0970","M","鼻竇感染功能性鼻竇篩骨或上頜骨引流術",4],["M0971","M","上頜竇口與竇室廔管閉合術",4],["M0972","M","鼻竇各種病變行額竇骨切除術合併蝶骨切除術",6],["M0973","M","耳全截除行重建手術",8],["M0974","M","耳部各種病變行耳道成形術",4],["M0975","M","耳部各種病變行耳道切開術",3],["M0976","M","耳部各種病變單純鼓膜成形術",3],["M0977","M","耳部各種病變聽小骨鏈重建術合併鼓膜成形術",6],["M0978","M","中耳膿瘍或發炎手術",2],["M0979","M","中耳各種病變置放導管引流［包括鼓膜切開術］",3],["M0980","M","內淋巴囊各種病變經乳突減壓術",5],["M0981","M","迷路神經各種病變行破壞或迷路切開術",6],["M0982","M","乳突各種病變行乳突切除術［根治性或改良式］",5],["M0983","M","乳突各種病變行乳突切除併鼓膜成形及聽小骨重建",6],["M0984","M","乳突各種病變矯正性乳突切除術",5],["M0985","M","鼓膜穿孔行鼓膜修補術",5],["M0986","M","鼻部出血冷凍治療",2],["M0987","M","鼻部息肉［複雜］移除術",3],["M0988","M","鼻部後鼻腔雷射治療",5],["M0989","M","鼻部外型缺陷行完全重建術",7],["M0990","M","鼻各種病變行燒灼法或透熱法",2],["M0991","M","鼻部鼻中隔成形術或鼻黏膜下層切除術",4],["M0992","M","鼻部鼻甲骨黏膜下層切除或鼻甲切除術",3],["M0993","M","咽部囊腔或凹陷切除術",4],["M0994","M","咽部腫瘤行部份切除併頸淋巴結根除及皮瓣手術",8],["M0995","M","咽部各種病變局部切除併初級縫合",5],["M0996","M","咽部各種病變咽部切除術併舌切除術及重建術",8],["M0997","M","額竇各種病變根治性消除術",6],["M0998","M","鼻竇血腫或膿瘍鼻內引流術",2],["M0999","M","鼻竇感染功能性鼻竇鏡篩骨切除術",5],["M1000","M","鼻竇各種病變行根治性造口術",4],["M1001","M","鼻竇各種病變行鼻內手術",3],["N1002","N","診斷性關節鏡檢查",3],["N1003","N","治療性關節鏡手術",6],["N1004","N","顳骨與下頜骨關節鏡檢查",4],["N1005","N","支氣管鏡檢查合併狹窄氣管擴張",3],["N1006","N","支氣管鏡檢查合併有或無切片",2],["N1007","N","支氣管鏡檢查及支氣管肺泡灌洗術",3],["N1008","N","支氣管鏡檢查及短支氣管行肺切片",3],["N1009","N","經大腸纖維鏡息肉切除術",4],["N1010","N","經膀胱鏡行尿道擴張術",3],["N1011","N","內視鏡經鼻膽汁引流導管置入術",4],["N1012","N","內視鏡行膽汁導管置入術",4],["N1013","N","食道鏡、胃鏡、十二指腸鏡行食道或胃靜脈瘤注射",3],["N1014","N","食道鏡、胃鏡、十二指腸鏡行息肉切除或異物移除或止血",3],["N1015","N","食道鏡擴張術",3],["N1016","N","經食道進內管置入術",4],["N1017","N","胎兒鏡檢查",3],["N1018","N","經消化道內視鏡行腫瘤雷射治療",4],["N1019","N","診斷性子宮鏡檢查［併全身麻醉］",2],["N1020","N","診斷性子宮鏡檢查［無全身麻醉］",2],["N1021","N","經膀胱鏡因膀胱頸阻塞行外括約肌切開術",3],["N1022","N","經膀胱鏡行異物或輸尿管導管移除術",3],["N1023","N","經膀胱鏡行膀胱強制性水擴張術",2],["N1024","N","經膀胱鏡行輸尿管結石移除術",4],["N1025","N","經膀胱鏡行輸尿管開口切開或切除術",4],["N1026","N","經膀胱鏡行膀胱腫瘤切除［小於或等於1.5公分］",3],["N1027","N","經膀胱鏡行膀胱腫瘤切除［大於1.5公分］",5],["N1028","N","經膀胱鏡行輸尿管插管術",2],["N1029","N","經膀胱鏡行輸尿管切開術或輸尿管囊腫切除",4],["N1030","N","膀胱鏡檢查合併有無切片",2],["N1031","N","膀胱鏡檢查併輸尿管擴張術",2],["N1032","N","經內視鏡行括約肌切除術合併有無總膽管取石術",4],["N1033","N","經內視鏡行膽道之擴張術",5],["N1034","N","治療性子宮鏡手術",3],["N1035","N","治療性子宮鏡手術併雷射治療",3],["N1036","N","治療性腹腔鏡手術（精卵取出、胚胎置入除外）",4],["N1037","N","腹腔鏡行雷射治療",5],["N1038","N","顯微喉部內視鏡手術併有無腫瘤切除",3],["N1039","N","鼻部內視鏡檢查",2],["N1040","N","內視鏡胰管及膽道造影術（ERCP）",3],["N1041","N","腹膜鏡檢查法",3],["N1042","N","經乙狀結腸鏡行直腸腫瘤透熱法切除術",2],["N1043","N","鼻竇鏡檢查",2],["N1044","N","胸腔鏡檢查合併肋膜粘黏分離術",2],["N1045","N","胸腔鏡檢查",2],["N1046","N","縱膈腔鏡檢查合併切片",3]];
+var PLAIN = ["皮膚血管瘤時，做燒灼處理。","皮膚燒傷（總面積小於或等於10平方公分）時，把皮膚切除拿掉。","皮膚燒傷（總面積11-24平方公分）時，把皮膚切除拿掉。","皮膚燒傷（總面積等於或大於25平方公分）時，把皮膚切除拿掉。","皮膚角化症、疣或類似問題時，做切除拿掉（5個或5個部位以下）。","皮膚角化症、疣或類似問題時，做切除拿掉（6-10個部位）。","皮膚角化症、疣或類似問題時，做切除拿掉（大於10個部位）。","皮膚扁平疣（單一或多個）時，做切除拿掉。","皮膚有各種問題時，做多個填充物植入組織。","皮膚有各種問題時，做單一個填充物植入組織。","臉部有各種問題（1-3個）時，取一小塊組織檢查。","臉部有各種問題（4個或4個以上）時，取一小塊組織檢查。","皮膚和黏膜有各種問題時，取一小塊組織檢查。","皮膚和皮下組織膿包時，做碟狀挖空。","皮膚和皮下組織燒傷時，把焦痂切開（廣泛性）。","皮膚和皮下組織燒傷時，把焦痂切開（局部性）。","皮膚和皮下組織燒傷時，做切皮和大塊皮瓣修補好。","皮膚和皮下組織燒傷時，做切皮和全皮移植（大）。","皮膚和皮下組織燒傷時，做切皮和全皮移植（小）。","皮膚和皮下組織缺損時，做直接皮瓣修補好（覆蓋手指）。","皮膚和皮下組織缺損時，做局部皮瓣修補多指（覆蓋手指或手掌或腳趾或旋轉）。","皮膚和皮下組織，大血腫或膿包時，做切開引流出來。","皮膚和皮下組織，小血腫或膿包時，做切開引流出來。","針對皮膚和皮下組織，對耳或眼瞼的皮膚裂傷，做全皮層修補好。","針對皮膚和皮下組織，對多處撕裂傷，做修補好。","針對皮膚和皮下組織，對表淺撕裂傷小於或等於7公分，做修補好。","針對皮膚和皮下組織，對表淺撕裂傷大於7公分，做修補好。","針對皮膚和皮下組織，把臉和頭頸部神經纖維瘤切除拿掉（廣泛而複雜）。","針對皮膚和皮下組織，把臉和頸部神經纖維瘤切除拿掉（特大而複雜）。","針對皮膚和皮下組織，把臉和頸部神經纖維瘤切除拿掉（大）。","針對皮膚和皮下組織，把臉和頸部神經纖維瘤切除拿掉（中）。","針對皮膚和皮下組織，把臉和頭部神經纖維瘤切除拿掉（小）。","針對皮膚和皮下組織，把眼眶內皮囊腫切除拿掉。","針對皮膚和皮下組織，把皮脂囊腫切除拿掉。","針對皮膚和皮下組織，把粉瘤切除拿掉。","針對皮膚和皮下組織，把深層膿包切除拿掉。","針對皮膚和皮下組織，對息肉或囊腫或滑液囊，做切除拿掉。","針對皮膚和皮下組織，對惡性腫瘤，做切除拿掉和重新修建。","針對皮膚和皮下組織，把惡性腫瘤根除切除。","針對皮膚和皮下組織，對深或廣泛受污染的傷口，做清創擴創。","針對皮膚和皮下組織，對傷口，做清創擴創。","針對皮膚和皮下組織，把大傷口二度縫合起來。","軟組織的腫瘤時，做廣泛切除拿掉。","皮膚和皮下組織缺損時，做階段性局部皮瓣修補好（分開式）。","皮膚和皮下組織多指缺損時，做階段性局部皮瓣修補好（分開式）。","皮膚和皮下組織缺損時，做單一局部皮瓣修補好（複雜或大的）。","皮膚和皮下組織缺損時，做單一局部皮瓣修補好（簡單或小的）。","皮膚和皮下組織深層缺損時，把遠側皮瓣移植（分開式）。","皮膚和皮下組織深層缺損時，做直接皮瓣修補好（交叉手臂或交前臂或交叉腹部）。","皮膚和皮下組織深層缺損時，做直接皮瓣修補好（交叉腿）。","皮膚和皮下組織深層缺損時，把游離皮瓣移植。","皮膚和皮下組織深層缺損時，把表皮和脂肪、筋膜皮瓣移植（包括肌肉移植）。","皮膚和皮下組織缺損時，做植皮（總面積小於或等於10平方公分）。","皮膚和皮下組織缺損時，做植皮（總面積11-24平方公分）。","皮膚和皮下組織缺損時，做植皮（總面積等於或大於25平方公分）。","皮膚和皮下組織深層缺損時，做植皮（體表面積廣泛性／使用模型植入皮片）。","皮膚和皮下組織兩手指以上的缺損時，做全皮移植。","皮膚和皮下組織單一手指的缺損時，做全皮移植。","皮膚和皮下組織有異物時，把皮下異物移除拿掉。","皮膚和皮下組織有異物在表皮組織時，做移除拿掉。","針對皮膚和皮下組織，把深層大血管瘤和淋巴瘤（廣泛且複雜）切除拿掉。","針對皮膚和皮下組織，把深層大血管瘤和淋巴瘤（大且深）切除拿掉。","針對皮膚和皮下組織，把血管瘤和淋巴瘤（大）切除拿掉。","針對皮膚和皮下組織，把血管瘤和淋巴瘤（中）切除拿掉。","針對皮膚和皮下組織，把血管瘤和淋巴瘤（小）切除拿掉。","惡性軟組織腫瘤時，做根除切除。","汗腺、腋下多汗症時，做橫向切除拿掉。","針對肌腱囊和皮下組織，把腱鞘囊腫或滑液囊切除拿掉。","把下肢骨惡性骨腫瘤廣泛切除拿掉。","下肢骨有各種問題時，把骨骼分離開（有或沒有顯微手術）。","把良性頭骨腫瘤切除拿掉。","把惡性頭骨腫瘤根除切除。","把惡性頭骨腫瘤廣泛根除切除。","上肢骨良性囊腫或腫瘤時，做刮除和骨移植。","上肢骨缺損時，把骨移植。","上肢骨變形時，做矯正。","上肢骨變形時，把骨骼切開和鋼板固定住和X光透視。","上肢骨缺損或未癒合時，把骨植入再生。","上肢骨外生性骨疣時，把開放性切除拿掉。","腳踝脫臼時，切開後推回原位。","腳踝骨折時，切開後推回原位和內固定（在裡面固定）。","腳踝有各種問題時，把關節固定住。","腳踝有各種問題時，把和內位關節整形切除拿掉。","腳踝有各種問題時，把韌帶修復好。","腳踝有各種問題時，把滑液囊切除拿掉。","腳踝有各種問題時，把關節切開。","大動脈受傷時，做移植修補好。","單一小動脈受傷時，做移植修補好。","多條小動脈受傷時，做移植修補好。","多條血管缺損時，做移植修補好。","缺血性或周邊血管問題時，把動脈旁交感神經切除拿掉。","惡性骨腫瘤時，把廣泛性切除拿掉和重新修建。","各種骨問題時，取一小塊組織檢查。","各種骨問題時，把游離性帶血管的骨移植。","下肢骨囊腫或腫瘤時，做刮除和骨移植。","下肢骨變形時，用鋼板固定和X光透視，做矯正。","下肢骨變形時，做切除拿掉矯正。","下肢骨缺損或未癒合時，把骨植入再生。","下肢骨骨折或脫位時，把K-W固定住。","下肢骨第一和第二級骨折或脫位時，把傷口清創擴創。","下肢骨重大撞擊傷害時，把傷口清創擴創。","下肢骨骨髓炎時，做引流出來刮除和沖洗。","下肢骨骨髓炎時，做簡單引流出來。","下肢骨拔除固定板螺絲鋼釘。","下肢骨拔除植入物。","把下肢骨良性骨腫瘤廣泛切除拿掉。","把手指重植接回去，或做移植（一指）。","做手指截指手術（單指）。","上肢骨第一和第二級開放性骨折脫位時，把傷口清創擴創。","上肢骨骨髓炎或敗血性關節炎時，做刮除或清創擴創和沖洗。","上肢骨骨髓炎或化膿性關節炎時，做單純引流出來。","把上肢骨鋼板和螺釘移除拿掉。","把上肢骨簡單的植入物移除拿掉。","上肢骨良性腫瘤時，做大切除拿掉。","上肢骨惡性腫瘤時，做根除性切除拿掉。","上肢骨惡性腫瘤時，把廣泛性切除拿掉。","上肢骨骼有各種問題時，把血管骨骼移轉。","腕骨延遲或未癒合時，做重新修建。","腕骨骨折或脫臼時，切開後推回原位和內固定（在裡面固定）。","頸椎有各種問題時，把前頸椎減壓和融合接合（單節）。","頸椎有各種問題時，把前頸椎減壓和融合接合（多節）。","鎖骨或肩胛骨骨折或脫臼時，切開後推回原位和內固定（在裡面固定）。","把尾骨切除拿掉。","肘關節骨折或脫位時，切開後推回原位和內固定（在裡面固定）。","肘關節化膿性關節炎或積水時，把關節切開。","網球肘時，做釋放鬆開鬆鬆開開。","肘有各種問題時，把半關節整形修整。","肘有各種問題時，把滑液膜切開和重新修建。","顏面骨骨折時，把骨碎片切除拿掉。","顏面骨波狀缺損時，做植入重新修建。","顏面骨缺損或變形時，把骨頭植入放進去。","顏面骨兩處以上骨折時，切開後推回原位和內固定（在裡面固定）。","臉部感染和骨髓炎時，把重大引流出來和死骨切除拿掉。","臉部感染和骨髓炎時，做簡單引流出來和死骨切除拿掉。","把臉部大骨腫瘤切除拿掉。","把臉部小骨腫瘤切除拿掉。","Dupuytren氏攣縮時，把筋膜切開（單一）。","Dupuytren氏攣縮時，把筋膜切開（多個）。","Dupuytren氏攣縮時，把筋膜切開（再發性）。","股骨延遲或未癒合時，做重新修建。","股骨骨折時，切開後推回原位和髓內固定（在裡面固定）。","股骨骨折時，切開後推回原位和用鋼板和螺絲內固定（在裡面固定）。","手指缺損或攣縮時，做重新修建（一指）。","手指缺損或攣縮時，做重新修建（多指）。","手指受傷時，做清創擴創。","針對手指指環窄縮，做矯正（一指）。","針對手指指環窄縮，做矯正（多指）。","做手指截指手術（多指）。","把手指指體移轉。","把手指關節截指切掉（每一指）。","把手指滑液膜切除和軟組織重新修建。","手部複雜性重擊傷害時，做清創擴創。","把腳拇趾外翻和軟組織重新修建。","腳部有各種問題時，把游離性骨切開。","腳部有各種問題時，把三重關節固定住。","手指截斷時，把足趾移植。","手部複雜性傷害時，做清創擴創和修復好或重新修建。","手部複雜性傷害時，做顯微手術修復好或重新修建。","手部骨折或脫臼時，切開後推回原位和固定住。","手深部感染時，做引流出來。","手部變形時，把內部肌肉鬆弛法或矯正。","手部變形時，做大型重新修建。","手部屈肌肌腱受傷時，做裝入SILASTIC桿。","手、異物進入深部組織時，做移除拿掉和神經血管束活動。","手、異物進入表淺組織時，做移除拿掉和神經血管束活動。","手部多處骨折或脫位時，切開後推回原位和內固定（在裡面固定）。","手部粉碎性複雜性傷害時，把傷口清創擴創。","手部粉碎性簡單性傷害時，把傷口清創擴創。","手部軟組織腫瘤時，做切除拿掉。","手部腫瘤時，把並移走神經血管切除拿掉。","手部疣或雞眼時，做切除拿掉。","頭部有各種問題時，把顏顱骨切除拿掉和重新修建。","頭—臉部的外型缺陷時，做重新修建。","頭—臉部的軟組織小腫瘤時，做切除拿掉。","頭—臉部的外傷時，透過顱部，做重新修建和固定住。","頭—臉部外傷經顱部時，做重新修建和固定住以和骨頭移植。","顱顏腫瘤時，做切除拿掉。","顱顏腫瘤時，做切除拿掉和重新修建。","顱顏有各種問題時，做大型矯正。","股骨頭缺血性壞死時，把核心性去壓迫。","股骨頭缺血性壞死時，把核心性去壓迫和移植。","髖骨脫臼時，切開後推回原位法。","把髖關節固定住。","把髖關節切開。","把髖關節滑液膜切開。","把髖骨切開和關節內整形修整。","手指關節攣縮時，把關節膜切開或切除拿掉。","把手指關節固定住。","把手指Boutonniere變型或天鵝頸變型矯正（每一指）。","把手指重植接回去（一指）。","腳關節滑液膜炎時，做切開（腳踝關節除外）。","把手指關節切開整形修整。","手關節滑液膜炎時，做切開（手腕關節除外）。","下肢關節變形時，做矯正和金屬固定住。","下肢關節變形時，把骨斷離切開矯正。","下肢關節脫臼時，把徒手推回原位和Kirschner氏線圈固定住。","下肢關節脫臼時，把傷口清創擴創。","把下肢關節鬆弛體的移除拿掉。","下肢關節粉碎性傷害時，把傷口清創擴創。","下肢關節敗血性關節炎時，做引流出來並刮除和清洗。","下肢關節敗血性關節炎時，做簡單引流出來。","把下肢關節植入物的移除拿掉。","下肢關節骨分離開，用或不用顯微手術。","把下肢小關節整形修整。","把手和手腕以外關節的滑液膜切開。","針對手指，用外關節，做全關節置換換掉。","針對肩或肘，把關節造形修整（單一或多個）。","顳骨和下頜骨關節有各種問題時，做重新修建。","針對顳骨和下頜骨關節，把關節盤摺疊。","把顳骨和關節半月板截除切掉。","針對顳骨，把髁突切除拿掉重新修建。","上肢關節攣縮時，把關節囊切除拿掉或關節囊切開。","上肢關節變形或攣縮時，做矯正。","上肢關節變形或攣縮時，把截骨和固定住。","上肢關節脫臼時，把傷口清創擴創。","針對上肢關節，把骨板和螺釘移除拿掉。","針對上肢關節，做固定桿或鋼絲或螺釘移除拿掉。","上肢關節化膿性關節炎時，把廣泛性刮除或清創擴創和沖洗。","上肢關節化膿性關節炎時，做簡單引流出來。","上肢關節有各種問題時，把血管關節移轉。","膝關節脫臼時，切開後推回原位和韌帶修復好。","把腕關節固定住。","把膝關節固定住。","把髖骨半關節整形修整。","把整個髖關節置換換掉。","肱骨骨折或脫臼時，切開後推回原位和內固定（在裡面固定）。","肱骨開放性骨折時，切開後推回原位和內固定（在裡面固定）。","肱骨延遲或未癒合時，做重新修建。","把手指關節重置性關節整形修整。","下頜骨粉碎性骨折時，切開後推回原位和固定住。","下頜骨（大於20mm）齒源囊腫時，做刮除。","下頜骨（11-20mm）齒源囊腫時，做刮除。","下頜骨（小於20mm）齒源囊腫時，做刮除。","下頜骨陳舊性骨折時，做全身麻醉移除拿掉金屬板和鐵絲。","下頜骨腫瘤時，做邊緣切除拿掉，並同時或不，並同時骨頭移植。","把下頜骨每四分之一齒槽切除拿掉。","把下頜骨前庭整形和上皮移植。","把下頜骨髁突切除拿掉。","把下顎骨複雜性頷造形修整。","下頜骨有各種問題時，做單一階段（簡單）的骨內移植片植入放進去。","下頜骨有各種問題時，把單一階段（複雜性）或兩階段（單純性）骨內移植片植入放進去。","下頜骨有各種問題時，把兩階段（複雜性）骨內移植片植入放進去。","下頜骨有各種問題時，把穿透下頜骨移植片或骨膜下移植片植入放進去。","下頜骨有各種問題時，把下頜骨骨枝或骨本體切除拿掉或骨斷離切開。","下頜骨有各種問題時，把下頜骨骨枝或骨本體切除拿掉或骨斷離切開，並同時節段性骨切開。","針對下顎骨，把骨移植和重新修建。","把下頜骨骨移植和節段性切除拿掉。","針對下頜骨，做節段性骨切除拿掉或單一節段骨斷離切開。","針對下頜骨（齒槽邊緣除外），把複雜性骨切除拿掉或斷離切開。","針對下頜骨，做單純頷造形修整。","針對單側完全齒槽裂開，把骨移植和鼻臉頰廔管（不該有的通道）封閉起來。","針對單側不完全齒槽裂開，把骨移植。","上頜骨的LefortI變形時，把骨斷離切開。","上頜骨的LefortII變形時，把骨斷離切開。","上頜骨的LefortIII變形時，把骨斷離切開。","上頜骨骨折時，把推回原位和固定住。","上頜骨的LefortI骨折時，把推回原位和固定住。","上頜骨的LefortII骨折時，把推回原位和固定住。","上頜骨的LefortI骨折時，把骨斷離切開。","上頜骨的LefortII骨折時，把骨斷離切開。","把膝關節切開。","把膝關節切開和滑膜切除拿掉。","膝部問題時，做切除拿掉或關節成形修整。","膝關節問題有或沒有時，用關節內視鏡，把關節半月板截除切掉。","針對膝關節，做全關節置換換掉。","膝關節韌帶斷裂時，做重新修建修復好。","下肢廣泛性的粉碎性傷害時，把骨和軟組織和清創擴創修復好。","下肢局部性的粉碎性傷害時，把骨和軟組織和清創擴創修復好。","下肢變形時，把骨骼固定住。","下肢骨折時，切開後推回原位和固定住，並同時動脈血管修復好。","針對下肢長短腳，把短腳延長。","針對下肢長短腳，把長腳縮短。","下肢開放性骨折時，做外部骨骼固定住。","下肢外傷性截肢時，做重新修建。","下肢有各種問題時，把截肢切掉。","針對下肢，把四分之一截肢切掉。","把下肢關節切除拿掉。","把上肢淋巴管瘤切除拿掉。","下頜骨齒槽損壞或變形時，把複雜性齒槽整形修整。","下頜骨齒槽損壞或變形時，把簡單性齒槽整形修整。","把下頜骨髁突切除拿掉。","把下頜骨喙突切除拿掉。","下頜骨骨折時，做推回原位和固定住。","下頜骨骨折時，做切開後推回原位和固定住。","把指甲床變形或損害的重新修建。","指甲床單一裂傷時，做修復好。","指甲床多處裂傷時，做修復好。","手指神經受傷時，做顯微手術修復好（一指）。","手指神經受傷時，做顯微手術修復好（多指）。","下肢神經斷裂時，做大修復好，並同時神經血管移植。","下肢神經斷裂時，做大修復好。","上肢神經，手腕隧道症候群時，做放鬆鬆開單側神經纖維鬆解鬆開。","上肢神經，手腕隧道症候群時，做放鬆鬆開雙側神經纖維鬆解鬆開。","上肢神經損害時，做單一移植顯微手術。","上肢神經損害時，做多處移植顯微手術。","上肢神經損害時，把神經束修補好和神經血管移植。","上肢神經損害陷入性症候群時，做單側減壓。","上肢神經損害陷入性症候群時，做雙側減壓。","上頜骨的LefortIII骨折時，把骨斷離切開。","上頜骨的複雜性LefortI骨折時，把推回原位和固定住。","上頜骨的LefortII骨折時，把推回原位和固定住。","上頜骨的LefortIII骨折時，把經顱顏的推回原位和固定住。","把上頜骨切除拿掉，或把半上頜骨切除拿掉。","把上頜骨節段性骨切除拿掉，或把單一骨斷離切開。","針對上頜骨兩個不完全齒槽裂開，把骨移植。","針對上頜骨（齒槽邊緣除外）和或斷骨，做完全骨切開或切除拿掉。","下顎骨和上頜骨有各種問題時，做切開和節段性切開，並同時有／無移植。","把下肢肌肉膿包引流出來。","下肢肌肉斷裂時，做修復好。","下肢肌肉有各種問題時，把廣泛性切除拿掉。","下肢肌肉有各種問題時，做邊緣性切除拿掉。","四頭肌或下肢肌腱斷裂時，做修復好。","把上肢肌肉深處膿包引流出來。","上肢肌肉斷裂時，做修復好。","上肢肌肉有各種問題時，把廣泛性切除拿掉。","上肢肌肉有各種問題時，做邊緣性切除拿掉。","把骨骼肌肉系統的混合組織移植。","針對骨骼肌肉系統，把Steinmann針植入放進去。","針對骨骼肌肉系統，把Steinmann針拔除拿掉。","指骨骨折和脫臼時，切開後推回原位並固定住。","骨折延遲癒合時，做重新修建。","指甲感染或傷害時，把指甲切除拿掉。","脊柱骨折和脫臼時，切開後推回原位並固定住。","脊柱感染時，把前引流出來和融合接合。","脊柱椎間盤突出時，做化學核溶解。","把脊柱椎板切除拿掉，或做切開並切除拿掉椎間盤。","脊柱空洞性脊髓炎時，把椎間板切除拿掉和後減壓引流出來。","脊柱有各種問題時，把去壓迫性椎板切除拿掉。","脊椎骨有各種問題時，把神經根溶解，牽涉到骨髓的神經椎裸露露出。","脊柱骨折脫臼時，把椎板修復好。","把脊椎融合接合。","下肢屈側肌腱斷裂時，做修復好（單一）。","下肢屈側肌腱斷裂時，做修復好（多處）。","上肢伸側肌腱黏連時，把肌腱黏連切開（單一）。","上肢伸側肌腱黏連時，把肌腱黏連切開（多處）。","上肢伸側肌腱受傷時，做修復好（單一）。","上肢神經損害陷入性症候群時，把鬆解鬆開神經減壓或移位或神經纖維鬆解鬆開。","上肢神經Guyon氏隧道症候群時，把單個神經鬆解鬆開。","上肢神經Guyon氏隧道症候群時，做雙側神經鬆解鬆開。","上肢神經受損時，做顯微手術修復好（單一）。","上肢神經受損時，做顯微手術修復好（多處）。","頭骨骨折時，切開後推回原位和內固定（在裡面固定）。","髕骨復發性脫臼或軟骨軟化症時，做重新修建。","把髕骨切除拿掉。","骨盆骨折時，切開後推回原位和內固定（在裡面固定）。","骨盆骨折（雙柱）時，切開後推回原位和內固定（在裡面固定）。","橈骨和尺骨骨折或脫臼時，切開後推回原位和內固定（在裡面固定）。","橈骨和尺骨骨折時，對延遲癒合或不癒合，做重新修建。","把橈骨骨頭切除拿掉。","橈骨變形時，把骨切除拿掉。","肩衝撞症候群時，把前肩峰關節成形修整。","肩衝撞症候群時，把前關節旋轉成形修整。","肩關節化膿性關節炎或積水時，把關節切開。","肩關節有各種問題時，把半關節成形修整。","肩部皮膚缺損時，做轉位皮瓣手術。","肩部皮膚缺損時，做神經血管島狀移植片手術。","把上肢皮膚神經性瘤或血管瘤切除拿掉。","上肢皮膚開放性傷口時，把腐肉去除拿掉。","軟組織惡性腫瘤時，做廣泛切除拿掉並以顯微手術重新修建。","下肢軟組織攣縮時，做放鬆鬆開。","下肢軟組織攣縮時，做放鬆鬆開（大）。","下肢軟組織良性腫瘤時，把廣泛性切除拿掉。","下肢軟組織惡性腫瘤時，做根除切除。","下肢軟組織開放性傷口或感染時，把腐肉去除拿掉。","下肢軟組織良性小腫瘤時，把在局部麻醉下切除拿掉。","下肢軟組織良性小腫瘤時，把在全身麻醉下切除拿掉。","下肢軟組織腫瘤或腫瘤樣病灶（有問題的地方）時，做邊緣性切除拿掉。","下肢軟組織有各種問題時，做放鬆鬆開（小）。","下肢軟組織有各種問題時，做放鬆鬆開（大）。","上肢軟組織良性腫瘤時，把廣泛性切除拿掉。","上肢軟組織惡性腫瘤時，做根除切除。","上肢軟組織惡性腫瘤時，把廣泛性切除拿掉。","把手掌內膿包引流出來。","脊柱變形時，做矯正性骨切開。","上肢伸側肌腱受傷時，做修復好（多處）。","上肢屈側肌腱黏連時，做切開（單一）。","上肢屈側肌腱黏連時，做切開（多處）。","上肢屈側肌腱損傷時，做移植（單一）。","上肢屈側肌腱損傷時，做移植（多處）。","上肢屈肌肌腱受傷時，做修復好（單一）。","上肢屈肌肌腱受傷時，做修復好（多處）。","針對上肢屈肌肌腱，把肌腱移植。","腓骨肌腱不完全脫位時，做重新修建。","針對上肢肌腱卡住或陷住，把滑車重新修建。","針對上肢肌腱緊縮，做切開。","針對上肢肌腱，把肌腱移植。","上肢腱鞘狄魁文氏阻塞性腱鞘炎時，做單側矯正。","上肢腱鞘狄魁文氏阻塞性腱鞘炎時，做雙側矯正。","上肢腱鞘囊腫時，把神經節或絨毛結節滑膜炎切除拿掉。","上肢腱鞘腱鞘炎時，做引流出來（單一）。","上肢腱鞘腱鞘炎時，做引流出來（多處）。","上肢腱鞘板機指時，做放鬆鬆開（單一）。","上肢腱鞘板機指時，做放鬆鬆開（多處）。","大拇指變形時，做矯正。","大拇指麻痺時，把對抗肌整形修整。","大拇指有各種問題時，做顯微重新修建。","大拇指有各種問題時，把以其他手指重造拇指。","股骨骨折時，切開後推回原位和使用髓內釘固定住。","股骨骨折時，切開後推回原位和使用鋼板和螺釘內固定（在裡面固定）。","把腳趾截趾切掉（單一）。","把腳趾截趾切掉（多處）。","腳趾有各種問題時，把關節固定住。","上肢腦性麻痺時，做大重新修建。","上肢變形時，把骨和軟組織重新修建。","針對上肢缺血，把筋膜切開。","上肢重大缺損時，把伴隨組織移植。","上肢神經受傷或缺血時，做多處肌腱移植。","上肢外傷時，做再植接回去。","針對上肢，把截肢切掉。","針對上肢，把游離肌肉移植。","針對上肢，把上臂四分之一的截肢切掉。","上肢血管受損時，把血管重接。","把上肢小靜脈修復好（單一）。","大血管阻塞或損害時，把以自體靜脈移植修復好。","顴骨骨折時，做抬起。","把上肢小靜脈修復好（多處）。","顯微骨骨折時，把骨切除拿掉。","顴骨骨折時，做探查檢查並固定住。","針對支氣管，透過支氣管，把異物移除拿掉。","針對支氣管，透過支氣管，做切開除去異物。","支氣管有各種問題時，把支氣管重新修建。","支氣管有各種問題時，做雷射手術。","把橫膈腫瘤切除拿掉。","把橫膈腫瘤切除拿掉和肺臟邊緣切除拿掉。","做肋骨骨折手術。","做喉部氣管手術。","喉腫瘤或有各種問題時，做切除拿掉（一半或部分或全部）。","喉腫瘤或有各種問題時，把喉切除拿掉並根除病灶（有問題的地方）。","喉有各種問題時，取一小塊組織檢查。","喉有各種問題時，把直接檢查和腫瘤切除拿掉。","喉和氣管有各種問題時，做雷射手術。","喉和氣管有各種問題時，做顯微鏡手術不，包括重新修建。","喉和氣管有各種問題時，做整形修整。","肺有各種問題時，把肺切除拿掉或肺葉切除拿掉或節段切除拿掉或多大切除拿掉。","肺有各種問題時，做楔狀切除拿掉。","用雷射對口腔做治療。","胸腔積膿時，把肋骨切除拿掉和開放式引流出來。","胸腔問題時，把胸部切開探查檢查，並同時有或沒有組織取一小塊組織檢查。","把胸壁腫瘤切除拿掉。","胸腔有各種問題時，開胸，進行肺、支氣管或縱膈腔切除拿掉。","胸腔有各種問題時，做完全胸腔整形修整。","胸腔有各種問題時，做階段性胸腔整形修整（每一階段）。","胸腔有各種問題時，做探查檢查開胸，並同時有或沒有組織取一小塊組織檢查。","胸腔有各種問題時，做開胸，並同時肺部剝外皮。","把氣管異物去除拿掉。","氣管有各種問題時，把氣管重新修建。","氣管食道廔管（不該有的通道）時，做結紮綁住和分離開。","氣管有各種問題時，做雷射治療。","鼻有各種問題時，做雷射手術。","把腹部主動脈瘤切除拿掉和血管移植。","把胸部主動脈瘤切除拿掉和血管移植。","大動脈有各種問題時，做繞道改道移植。","大動脈有各種問題時，把動靜脈內貫注繞道改道或移植。","大動脈有各種問題時，做結紮綁住（包括人工動靜脈分流修補好）。","大動脈有各種問題時，把動靜脈分流去除拿掉。","大動脈有各種問題時，透過動脈，做成形修整。","四肢動脈栓塞時，把動脈內膜刮除。","股和腸動脈栓塞時，把動脈內膜刮除。","其他動脈栓塞時，把動脈內膜刮除。","把遠端肢體和手指動脈顯微血管修補好。","上腹動脈有各種問題時，把經腹血管結紮綁住。","把大動脈動脈瘤切除拿掉和植入放進去。","大動脈外傷時，做修補好。","動脈栓塞時，把血栓摘取拿掉。","對顳動脈組織取一小塊組織檢查。","深股動脈狹窄時，做成形修整。","肺動脈栓塞時，透過人工心肺機，把肺栓塞切除拿掉。","心房性心律不整時，做心律不整外科手術。","心室性心律不整時，做心律不整外科手術。","把冠狀動脈問題血管攝影檢查。","冠狀動脈問題時，把冠狀動脈成形修整。","冠狀動脈問題時，把冠狀動脈繞道改道移植。","針對心臟，把心律調整器置放放入或更換換掉。","針對心臟，把左心室動脈瘤切除拿掉無冠狀動脈繞道改道。","心臟心包膜問題時，把心包膜切除拿掉。","心臟近端主動脈瘤時，把主動脈置換換掉，並同時冠狀動脈重置放回。","針對心臟，把心臟移植。","針對心臟，做心導管檢查。","針對心臟，對心瓣膜，做開心手術（1個瓣膜）。","針對心臟，對心瓣膜，做開心手術（2個或2個瓣膜以上）。","把心和肺移植。","把下腔靜脈摺疊，或做結紮綁住。","針對靜脈，把動靜脈廔管（不該有的通道）剝離分開和結紮綁住。","靜脈曲張時，做雙側取除或切除拿掉或多處結紮綁住。","靜脈曲張高位時，做結紮綁住和完全剝離分開，或把隱靜脈切除拿掉。","靜脈曲張時，把筋膜下深穿透靜脈結紮綁住（單一）。","腹部主動脈瘤破裂時，做切除拿掉和血管移植。","胸腹主動脈瘤時，做切除拿掉和血管移植。","主動脈有各種問題時，把主動脈內氣球植入或去除拿掉。","動靜脈廔管（不該有的通道）時，做修復好。","把動靜脈廔管（不該有的通道）切除拿掉（大）。","把動靜脈廔管（不該有的通道）切除拿掉（小）。","大動脈缺損時，把動脈移植修補好。","大動脈損傷或切除時，把動脈接合吻合。","大動脈損傷或切除時，做顯微血管移植。","大動脈有各種問題時，把動靜脈廔管（不該有的通道）創造。","大動脈有各種問題時，把動靜脈分流（外層）。","大動脈有各種問題時，把股下、股或鎖骨下股動脈繞道改道。","胸部大血管創傷時，做大血管修補好。","靜脈曲張時，把筋膜下深穿透靜脈結紮綁住（多處）。","靜脈有各種問題時，把動靜脈分流（外層）。","靜脈有各種問題時，做繞道改道或移植。","靜脈有各種問題時，做結紮綁住（包括人工動靜脈廔管（不該有的通道）的修復好）。","靜脈有各種問題時，把動靜脈分流切除拿掉。","靜脈有各種問題時，把隱靜脈至股靜脈繞道改道植入放進去。","針對靜脈，對遠端肢體和指靜脈，做顯微修補好。","大靜脈外傷時，做修補好。","門靜脈高血壓時，做繞道改道。","把後腹腔淋巴結部分切除拿掉。","把臉和頸部淋巴囊腫切除拿掉（小）。","把臉和頸部淋巴囊腫切除拿掉（中）。","把臉和頸部淋巴囊腫切除拿掉（大）。","把淋巴囊腫廣泛性切除拿掉，並同時有，或把無胸腔切開。","針對淋巴血管擴張，做部分切除拿掉。","針對淋巴血管擴張，做部分根除切除。","淋巴水腫時，把淋巴管切除拿掉（小）。","淋巴水腫時，把淋巴管切除拿掉（中）。","淋巴水腫時，把淋巴管切除拿掉（大）。","淋巴水腫時，把淋巴管切除拿掉（大且深）。","把淋巴水腫淋巴管切除拿掉重大切除拿掉和移植。","把淋巴水腫淋巴管切除拿掉（廣泛且複雜）。","淋巴水腫淋巴靜脈時，做接合吻合顯微手術。","骨髓有各種問題時，做診斷性抽吸出來。","骨髓有各種問題時，把骨髓移植。","脾外傷時，做切除拿掉。","把扁桃腺引流出來。","把扁桃腺腫瘤切除拿掉並重新修建。","把扁桃腺加上有或沒有腺體切除拿掉。","腋下有各種問題時，把淋巴結切除拿掉。","腋下有各種問題時，把淋巴結根除切除。","頭部有各種問題時，做淋巴取一小塊組織檢查。","頭部有各種問題時，把淋巴結部分阻斷剝離分開。","頸部有各種問題時，把淋巴結部分盡量清乾淨阻斷剝離分開。","把腹股溝淋巴結部分切除拿掉。","把腹股溝淋巴結根除切除。","腹腔黏連時，做分離開。","剖腹探查檢查，診斷淋巴瘤期別，並同時脾切除拿掉、肝和淋巴結取一小塊組織檢查。","腹腔多發性破裂時，做大修補好和切除拿掉。","腹腔復發性腹腔內腫瘤時，做切除拿掉。","腹腔內臟破裂時，做簡單修補好。","肛門腫瘤時，把腹部會陰切除拿掉。","肛門有各種問題時，做肌肉黏膜取一小塊組織檢查。","膽道有各種問題時，把總膽管十二指腸切開或總膽管切開。","膽道有各種問題時，把總膽管切開（僅總膽管探測）。","膽道有各種問題時，把總膽管空腸切開。","膽道有各種問題時，把肝管空腸切開。","膽道有各種問題時，做總膽管鏡手術。","膽道有各種問題時，把經十二指腸括約肌形成或括約肌切開。","把結腸造口（開一個口），或把盲腸造口（開一個口）。","結腸問題時，把結腸切除拿掉和再接合吻合。","結腸各種結腸問題時，把結腸切除拿掉。","十二指腸外傷時，做繞道改道。","十二指腸潰瘍時，做部分胃切除拿掉。","十二指腸腫瘤時，把胃和十二指腸切除拿掉。","針對十二指腸，把迷走神經切開（所有種類）。","十二指腸有各種問題時，做切除拿掉或十二指腸切開。","食道狹窄時，做擴張撐開。","食道腫瘤時，把Allison/Ivor-Lewis手術。","食道腫瘤時，做全食道切除拿掉。","食道腫瘤時，把胃或腸繞道改道。","食道腫瘤時，把Celestin管植入放進去。","食道腫瘤雷射閃電治療法。","腹腔有各種問題時，做剖腹探查檢查。","腹腔有各種問題時，做剖腹探查檢查，並同時造口（開一個口）或胃小腸造口（開一個口）。","把腹腔扭結推回原位。","腹壁上腹或臍疝氣時，做修補好。","腹壁腹股溝或股疝氣時，做雙側縫合起來。","腹壁腹股溝或股疝氣時，做單側縫合起來。","腹側或手術切口處復發性疝氣時，做修補好。","闌尾腫瘤時，把右側結腸切除拿掉。","闌尾有各種問題時，把闌尾切除拿掉，並同時有或沒有引流出來。","肛門肛門直腸脫垂時，做盡量清乾淨手術。","肛門肛門直腸脫垂時，做盡量清乾淨手術，並同時腸切除拿掉。","針對肛門裂，做切除拿掉或內括約肌切開。","把肛門或肛門廔管（不該有的通道）（高位）廔管切除拿掉和結腸造口（開一個口）。","把肛門或肛門廔管（不該有的通道）（低或高位）廔管切除拿掉。","對肛門冷凍做治療。","把肛門痔核雷射切除拿掉。","把肛門肛門外贅物切除拿掉。","做肛門失禁手術。","肛門會陰膿包時，做碟狀挖空或引流出來。","肛門狹窄時，做清創擴創。","肛門狹窄時，做修補好。","把口腔深部膿包引流出來。","把口腔表淺膿包引流出來。","把口腔深部異物切除拿掉。","把口腔白斑部分切除拿掉。","把口腔惡性腫瘤廣泛切除拿掉和重大重新修建。","口腔黏膜囊腫或舌下囊腫時，做切除拿掉。","把口腔唇腫瘤切除拿掉。","把口腔小軟組織腫瘤切除拿掉。","口腔黏膜有各種問題時，做冷療手術。","口腔有各種問題時，把側咽切開，並舌切除拿掉。","口腔有各種問題時，把側咽切開，並舌切除拿掉和重新修建。","口腔有各種問題時，做膿包切開探查檢查。","慢性胰臟炎時，把胰管至腸接合吻合。","胰腫瘤或囊腫時，把胃或腸接合吻合。","胰腫瘤三條時，做繞道改道。","胰有各種問題時，把遠端胰切除拿掉。","胰有各種問題時，做Whipple手術或全切除拿掉。","食道靜脈曲張食道橫切。","把食道靜脈曲張食道橫切和脾切除拿掉。","把食道靜脈曲張胃、食道血管切除拿掉和食道橫切。","食道靜脈曲張經胃時，做切除拿掉。","食道有各種問題時，透過頸部，把食道切除拿掉。","把食道憩室切除拿掉。","膽囊有各種問題時，把膽囊切除拿掉，並同時總膽管切開或十二指腸切開探查檢查。","腸穿孔時，做縫合起來。","把腸套疊剖腹探查和推回原位。","把腸套疊液體推回原位。","把腸套疊切除拿掉。","把Meckel氏憩室切除拿掉。","唇有各種問題時，把唇紅線切除拿掉或完全性橫狀切除拿掉，並同時修復好。","骨盆腔膿包時，透過腹，做引流出來。","肝損傷或腫瘤時，做擴張性的肝切除拿掉（5節段或更多）。","肝有各種問題時，把肝葉切除拿掉（3~4節段）。","肝有各種問題時，做部分肝葉切除拿掉或節段切除拿掉（1~2節段）。","肝外傷或腫瘤時，把肝動脈結紮綁住。","肝外傷時，把肝裂傷修補好（大）。","肝外傷時，把肝裂傷修補好（小）。","針對肝，透過皮膚，做膚肝組織取一小塊組織檢查。","肝有各種問題時，做楔狀或局部切除拿掉。","把口腔表淺異物切除拿掉。","口腔內腫瘤時，把下頜和淋巴結盡量清乾淨的切除拿掉。","把口腔白斑廣泛切除和皮膚移植。","口腔黏膜囊腫或舌下囊腫時，把囊形縫合起來。","胰有各種問題時，把外引流出來。","把腮腺腫瘤切除拿掉。","把腮腺結石移除拿掉。","腮腺外傷時，做修補好，或把重植入放進去。","把腮腺腫瘤全腮腺切除拿掉，並旁組織切除拿掉和皮片重新修建。","把腮腺腫瘤全腮腺切除拿掉，並保留面神經，或把頸部根除切除。","用雷射對直腸狹窄做治療。","用雷射對直腸腫瘤做手術，或用內視鏡做閃電治療法。","直腸有各種問題時，把腹會陰全切除拿掉，並結腸肛門接合吻合。","直腸有各種問題時，做Hartmann氏手術。","把後腹腔膿包引流出來。","把後腹腔腫瘤切除拿掉。","把小腸切開造口（開一個口）。","小腸有各種問題時，把插管，並同時有或沒有取一小塊組織檢查。","小腸有各種問題時，做切除拿掉。","把小腸廔管（不該有的通道）切除拿掉。","胃切除後加上症時，做修補性胃切除拿掉。","胃幽門狹窄時，把幽門成形修整。","胃腫瘤時，把胃空腸接合吻合。","胃潰瘍時，做內視鏡雷射凝血。","胃潰瘍時，把各種迷走神經切除拿掉。","胃有各種問題時，做部分或次全胃切除拿掉。","胃有各種問題時，做全或近端胃切除拿掉，並同時有或沒有脾切除拿掉。","胃有各種問題時，做楔狀切除拿掉。","把舌癌舌切除拿掉，並盡量清乾淨的頸部剝離分開。","舌有各種問題時，做部分切除拿掉。","把整個膀胱切除拿掉。","膀胱廔管（不該有的通道）時，做關閉起來矯正。","腎結石時，做碎石，或腎結石時，做切開。","把腎囊腫切除拿掉。","腎盂和輸尿管聯合處阻塞時，把腎盂成形修整或輸尿管切開。","針對腎，對化膿性腎炎或腎周圍膿包，做引流出來。","針對腎，對化膿性腎炎，把腎切開或腎盂造口（開一個口）。","把腎切除拿掉，或把腎部分切除拿掉。","對腎臟經皮膚膚取一小塊組織檢查。","對腎臟開刀取一小塊組織檢查。","把腎剖開探查檢查。","把輸尿管結石超音波碎石，或做切開。","把膀胱後天性膀胱頸攣縮楔狀切除拿掉。","把膀胱結石切除拿掉或碎石洗出或超音波碎石。","膀胱皮膚廔管（不該有的通道）時，做關閉起來。","把膀胱憩室切除拿掉。","膀胱脫垂或外翻脫位時，把括約肌重新修建。","膀胱尿失禁時，做矯正。","膀胱腫瘤前骨盆內臟剜除（女性）。","膀胱有各種問題時，用腸壁，把膀胱擴大整形修整。","膀胱有各種問題時，做部分切除拿掉。","把輸尿管經皮膚輸尿管切開。","針對輸尿管先前分離，做矯正。","把輸尿管全切除拿掉。","把輸尿管復位性輸尿管成形修整。","把輸尿管腸道植入放進去。","把尿道憩室切除拿掉。","尿道廔管（不該有的通道）時，做關閉起來。","尿道外傷時，做修補好和前尿道的尿道成形修整。","尿道狹窄時，把尿道狹窄切開。","把尿道脫垂切除拿掉。","尿道狹窄時，把尿道切開。","尿道廔管（不該有的通道）時，做關閉起來。","尿道有各種問題時，把前尿道成形修整。","尿道有各種問題時，做切除拿掉。","尿道有各種問題時，透過恥骨，把後尿道成形修整。","尿道有各種問題時，把尿道固定住。","尿道有各種問題時，把尿道切開。","睪丸有各種問題時，把睪丸切除拿掉，並同時完全精索切除拿掉。","輸精管有各種問題時，把輸精管副睪丸切開。","把輸精管精索靜脈切除拿掉。","用雷射對陰莖做治療。","陰莖撕裂傷時，做修補好（包括海綿體修補好）。","陰莖嚴重撕裂傷時，做修補好。","把陰莖重新修建（第一期）。","把陰莖重新修建（第二期）。","陰莖截肢時，做顯微血管再連接。","陰莖腫瘤時，把部分的截肢切掉。","陰莖腫瘤時，把全部的截肢切掉。","陰莖腫瘤時，把全部的截肢和阻斷剝離分開。","陰莖有各種問題時，做切除拿掉。","把前列腺膿包經恥骨後或內視鏡引流出來。","對前列腺內視鏡取一小塊組織檢查。","把開放性前列腺切除拿掉。","把開放性全前列腺切除拿掉。","把精液囊腫切除拿掉。","睪丸腫瘤後腹腔淋巴結時，做剝離分開，並睪丸切除拿掉。","睪丸有各種問題時，把組織取一小塊組織檢查或探測修補好或成形修整。","睪丸有各種問題時，把睪丸切除拿掉。","輸精管有各種問題時，把輸精管切除拿掉。","把輸精管副睪丸切開（顯微手術）。","針對輸精管，用顯微手術，做探查檢查和睪丸取一小塊組織檢查。","把乳房腫塊（多發或雙側）切除拿掉。","把乳房腫塊（單一）切除拿掉。","惡性乳房腫瘤時，把乳房節段切除拿掉。","惡性乳房腫瘤時，把乳房節段切除拿掉，並頸淋巴結廓清清除。","把改良性盡量清乾淨乳房切除拿掉，或把簡單乳房切除並淋巴廓清清除。","把乳房簡單性乳房切除拿掉。","把乳房簡單性乳房切除拿掉並腋下採樣。","對乳房取一小塊組織檢查。","子宮頸閉鎖不全時，做環紮綁住，或把去除縫合起來。","尿道狹窄時，做擴張撐開。","子宮頸息肉時，做切除拿掉或雷射治療。","子宮良性或惡性問題時，做全子宮切除拿掉，並同時輸卵管切除拿掉。","子宮闊韌帶腫瘤和慢性發炎時，把子宮切除拿掉。","把子宮纖維瘤肌瘤切除拿掉（簡單）。","把子宮纖維瘤肌瘤切除拿掉（複雜）。","子宮惡性問題時，把前或後骨盆剜除。","子宮惡性問題時，做擴大性子宮切除拿掉。","子宮惡性問題時，做全骨盆剜除。","子宮惡性問題時，做Wertheim's手術。","子宮脫垂時，把陰道子宮切除拿掉，並同時有或沒有骨盆壁修補好。","子宮破裂時，做修補好（簡單）。","子宮破裂時，做修補好（複雜）。","子宮有各種問題時，做擴張撐開和刮除。","子宮有各種問題時，把陰道鏡檢查、取一小塊組織檢查或透熱法/冷凍/雷射。","陰道腸疝氣修補或經腹腔時，把陰道懸吊。","陰道廔管（不該有的通道）時，做修補好（複雜）。","陰道廔管（不該有的通道）時，做修補好（簡單）。","把陰道異物切除拿掉。","把陰道嵌頓性子宮托切除拿掉。","陰道裂傷時，做清創擴創和縫合起來。","陰道惡性問題時，做完全切除拿掉。","陰道惡性問題時，做部分切除拿掉。","把陰道膿包經陰道鏡切開和引流出來。","陰道脫垂陰道鏡時，做縫合起來， 並子宮頸切除拿掉。","陰道脫垂陰道鏡時，做縫合起來， 並骨盆壁修補好。","陰道脫垂時，把閉塞。","陰道直腸疝氣時，做修補好。","把陰道單純性腫瘤或Gartner氏囊腫切除拿掉。","陰道應力性失禁時，做懸吊或聯合會陰手術。","陰道有各種問題時，取一小塊組織檢查。","把女陰膿包切開引流出來。","把女陰巴氏腺囊腫切除拿掉使用雷射。","把女陰巴氏腺囊腫切除拿掉無使用雷射。","女陰巴氏腺囊腫時，做切開使用雷射袋形縫合起來。","女陰巴氏腺囊腫時，做切開無使用雷射袋形縫合起來。","女陰部血腫時，做排除拿掉（簡單）。","女陰陰唇異常整形修整。","女陰部裂傷時，做清創擴創和縫合起來（複雜）。","女陰部裂傷時，做清創擴創和縫合起來（簡單）。","女陰部惡性問題時，把女陰根除切除。","女陰部惡性問題時，把女陰切除拿掉（使用雷射）。","女陰部惡性問題時，把女陰切除拿掉（無使用雷射）。","把女陰部皮脂囊腫或上皮囊腫切除拿掉。","用雷射對女陰部做治療。","把輸卵管或卵巢切除拿掉。","陰道應力性失禁時，做凱利氏手術。","腎上腺有各種問題時，取一小塊組織檢查或切除拿掉。","副甲狀腺有各種問題時，做切除拿掉。","副甲狀腺有各種問題時，做再探查檢查。","腦下垂體問題時，透過蝶竇，把腦下垂體切除拿掉，並鼻中隔切除拿掉移植。","用細針對甲狀腺取一小塊組織檢查。","對甲狀腺腫瘤取一小塊組織檢查。","甲狀腺有各種問題時，把半甲狀腺切除拿掉或部分切除拿掉。","甲狀腺有各種問題時，做全或次全甲狀腺切除拿掉。","甲狀腺有各種問題時，做全或次全切除拿掉，並頸部淋巴結阻斷剝離分開。","頸動脈動脈瘤或動靜脈廔管（不該有的通道）時，做結紮綁住。","頸動脈阻塞時，把動脈內外頸動脈繞道改道。","頸動脈粥狀硬化時，把動脈內膜切除拿掉。","把頸動脈動脈體瘤切除拿掉。","把聽神經腫瘤或小腦橋腦角腫瘤切除拿掉。","把腦血管瘤或動靜脈畸形切除拿掉。","把腦血管瘤或動靜脈畸形切除拿掉和外囊加強。","頸動脈—海綿竇廔管（不該有的通道）顱外和顱內夾除。","腦膿包時，做開顱引流出來。","針對水腦，做矯正或引流出來管移除拿掉。","針對水腦，把脊髓蛛網膜下腔分流。","水腦和其他問題時，把腦室心房分流或腦室腹腔分流。","把顱內血腫顱骨切除拿掉和引流出來。","顱內大腦外問題時，把顱骨切開和清除或半球切除拿掉。","精神病因素時，把額葉白質切除拿掉或全額葉切開。","腦有各種問題時，做蒼白球化學切除拿掉或立體定位手術。","針對水腦，把外腦室引流出來。","腦脊髓膜膨出時，用皮瓣或Z形皮瓣，做廣泛修補好。","神經缺陷時，把末稍神經移植。","神經有各種問題時，把第一次和第二次縫合起來。","把皮膚神經外傷第一次縫合起來。","顏面神經乳突部陷入時，做減壓。","顏面神經麻痺時，把游離筋膜和神經移植（第一階段）。","顏面神經有各種問題時，並同時顱中窩和經乳突顏面神經減壓。","把表層末稍神經腫瘤切除拿掉。","交感神經有各種問題時，把交感神經切除拿掉（單側）。","尺骨神經陷入時，把神經移位。","臂神經叢外傷時，做探查檢查。","做複雜性頭顱骨折加上硬腦膜穿透和腦受傷手術。","顱骨缺陷時，把頭顱成形修整（小）。","顱骨骨折加上鼻漏或耳漏時，把顱骨整形修整和修補好。","顱內出血頭顱穿洞（雙側）。","脊髓血管瘤或動靜脈畸形時，做切除拿掉和外囊加強。","脊髓難治性疼痛時，透過皮膚，把脊髓切開。","脊神經有各種問題時，把神經分離性神經阻斷。","針對水腦，把腦室—腦池貫通。","顱內腫瘤活體時，做取一小塊組織檢查，並同時減壓，或把經開顱移除拿掉。","把顱內腫瘤切除拿掉。","顱內膿包或顱內囊腫活體時，做取一小塊組織檢查或頭顱穿洞引流出來。","腦部腫瘤經頭顱穿洞時，把腦室穿刺。","顱骨有各種問題時，把以Ommaya貯存器植入放進去。","把腦和脊髓蛛網膜囊腫手術切除拿掉。","把腦脊髓膜膨出囊狀切除拿掉。","神經有各種問題時，取一小塊組織檢查。","顱內神經有各種問題時，把微細血管減壓或神經切斷。","手、指神經外傷時，把第一次修復好。","顏面神經麻痺時，把游離筋膜移植。","顏面神經麻痺時，把游離筋膜和神經移植（第二階段）。","把深層末稍神經腫瘤切除拿掉。","交感神經有各種問題時，把交感神經切除拿掉（雙側）。","把三叉神經節神經痛酒精注射，或把神經切開。","腦下垂體有各種問題時，透過鼻，把腦下垂體或腫瘤切除拿掉。","顱骨複合性骨折無硬腦膜穿透時，做手術治療。","顱骨缺陷時，把頭顱成形修整（大）。","顱骨粉碎性或凹陷性骨折時，把抬高。","顱內出血時，把骨成形性開顱或廣泛性顱骨切除拿掉。","顱內出血頭顱穿洞（單側）。","脊髓難治性疼痛時，注射酒精或酚。","脊神經根有各種問題時，把神經根分離開，包括脊神經根裸露露出。","前房青光眼時，做治療性或診斷性穿刺。","眼前房有各種問題時，把玻璃體移除拿掉。","把眼結膜邊緣腫瘤移除拿掉。","眼球結膜黃斑部問題時，做切除拿掉。","角膜樹枝狀潰瘍時，把上皮清創擴創。","把角膜異物移除拿掉。","角膜撕裂傷在角膜上時，把結膜移植。","角膜有各種問題時，把角膜移植和白內障摘出拿掉和水晶體植入放進去。","眼睛因甲狀腺毒症引起突眼時，把縮肌回縮（單側）。","青光眼時，做過濾和聯合。","把眼內異物從前段移除拿掉。","眼穿孔傷並葡萄膜或水晶體或玻璃體嵌頓或脫出時，做修補好。","眼有各種問題時，把眼球摘出拿掉（有義眼植入放進去）。","眼有各種問題時，做小樑雷射成形修整。","眼前房出血時，做灌洗。","把眼結膜翼狀胬肉移除並結膜移植。","把眼結膜結石移除拿掉。","把眼結膜翼狀胬肉移除拿掉。","把表層角膜晶體移植。","角膜撕裂傷時，把結膜環狀切除拿掉或結膜皮瓣修補好。","角膜有各種問題時，做移植。","眼睛因甲狀腺毒症引起突眼時，把縮肌回縮（雙側）。","青光眼時，把睫狀體冷凍治療或透熱療法。","把青光眼前房角切開，或把小樑切開。","眼穿孔傷時，做修補好（不含眼內組織脫出）。","眼有各種問題時，把眼球摘出拿掉（無義眼植入）。","眼有各種問題時，把眼球內容物剜出拿掉。","眼有各種問題時，把眼內傷口再縫合起來措施。","把眼瞼黃斑瘤切除拿掉。","把眼瞼內或外翻（複雜）矯正（單側一眼瞼）。","把眼瞼內或外翻（簡單）矯正（單側一眼瞼）。","眼瞼外露時，把瞼縫合起來（永久性）。","眼瞼全層撕裂傷時，做修復好。","把眼瞼下垂Fasanella矯正（雙側）。","把眼瞼下垂的上舉肌切除拿掉（雙側）。","眼瞼下垂時，做懸吊（雙側）。","眼瞼下垂時，把瞼縫合起來（永久性）。","眼瞼單純撕裂傷時，做修復好。","眼瞼腫瘤時，做切除拿掉和全層皮膚移植修補好。","把眼瞼良性腫瘤切除拿掉。","眼瞼有各種問題時，把以軟骨皮膚或軟骨黏膜移植。","眼瞼有各種問題時，用全層皮瓣，做重新修建。","把虹膜腫瘤切除拿掉。","虹膜有各種問題時，做全虹膜切除拿掉或虹膜切開。","淚點問題時，做剪斷。","淚腺有各種問題時，用LesterJones導管，把淚囊鼻腔造孔（開一個小孔）。","把水晶體白內障摘除拿掉，並同時眼內水晶體植入和小樑切開。","水晶體不成熟白內障以針時，做抽吸出來移除拿掉。","水晶體有各種問題時，做第二次水晶體植入放進去。","水晶體有各種問題時，把Yag雷射囊內切開。","眼窩腫瘤眼窩內容時，做剜出拿掉和皮瓣重新修建。","眼眶有各種問題時，透過前方途徑，把骨切開。","眼窩有各種問題時，把眼窩減壓（單側）。","眼窩有各種問題時，透過側方途徑，把眼窩切開。","眼窩有各種問題時，用矽狀物，把底層或頂端重新修建。","把視網膜剝離部分凸出填補物移除拿掉。","複雜的視網膜剝離分開（超過單一填補物／環狀物）。","視網膜撕裂病灶（有問題的地方）時，做雷射凝固治療。","玻璃體有各種問題時，做切除拿掉或矽油移除拿掉。","玻璃體切除拿掉，包括鞏膜切開／矽油填充或大撕開。","眼瞼內或外翻時，做矯正（雙眼）。","把眼瞼內或外翻（複雜）矯正（單側兩眼瞼）。","把眼瞼內或外翻（複雜）矯正（雙側兩眼瞼）。","眼瞼外露時，把瞼緣縫合起來（暫時性）。","眼瞼血管瘤行問題時，把內注射（全程）。","把眼瞼下垂Fasanella矯正（單側）。","把眼瞼下垂的上舉肌切除拿掉（單側）。","眼瞼下垂時，做懸吊（單側）。","眼瞼下垂時，把瞼縫合起來（暫時性）。","把眼瞼霰粒腫切除拿掉。","眼瞼腫瘤時，做切除拿掉和局部皮瓣修補好。","眼瞼腫瘤時，做刮除。","眼瞼有各種問題時，做全層楔狀切除拿掉，並修補好。","眼瞼有各種問題時，做全層重新修建。","虹膜有各種問題時，做雷射虹膜切開。","睫狀體有各種問題時，做切除拿掉。","淚小管有各種問題時，把淚囊鼻腔造孔（開一個小孔）。","把水晶體白內障摘除拿掉，並同時眼內水晶體植入放進去。","把水晶體白內障摘除拿掉，並同時小樑切開。","水晶體有各種問題時，做摘除拿掉。","水晶體有各種問題時，把人工水晶體移除拿掉。","眼眶攣縮時，做重新修建成形修整，並同時黏膜移植。","眼窩腫瘤或異物時，做剜出或切除拿掉。","眼窩有各種問題時，把眼窩減壓（雙側）。","眼窩有各種問題時，把眼窩內剜出拿掉。","眼窩有各種問題時，透過顱骨，把眼眶轉移和軟組織重新修建。","把視網膜剝離環狀矽帶移除拿掉。","把視網膜剝離切除拿掉，或做矯正手術加上單一填補手術。","對視網膜撕裂病灶（有問題的地方）透熱法或冷凍做治療。","玻璃體有各種問題時，做簡單切除拿掉（眼坦部）。","玻璃體切除拿掉，包括鞏膜切開／晶狀體摘除拿掉／雷射。","把內耳道腫瘤經乳突移除拿掉，並廣泛性乳突鑿開。","把耳變形混合性移除拿掉。","耳雙側變形時，做矯正。","把耳垂重新修建（雙側）。","耳部血管瘤或血腫時，做排除拿掉。","耳部撕裂傷傷口時，做清創擴創。","把耳部息肉移除拿掉。","把內耳道腫瘤經顱底移除拿掉。","耳單側變形時，做矯正。","把耳垂重新修建（單側）。","把耳異物移除拿掉，並外耳道切開。","耳部（全層）撕裂傷時，做修補好。","耳部分截斷時，做重新修建。","把耳前廔管（不該有的通道）切除拿掉。","把耳部皮脂囊腫切除拿掉。","針對耳全截除，做階段性重新修建（每一階段）。","耳部有各種問題時，把耳道成形修整和裂開皮膚的移植。","耳部有各種問題時，把鼓膜成形修整（耳後或耳端）。","耳部有各種問題時，做單純鼓膜切開。","耳部有各種問題時，把不同的移植至多孔。","中耳有各種問題時，把鼓室探查檢查和切開。","中耳有各種問題時，透過骨，做切除拿掉。","內淋巴囊有各種問題時，把經乳突分流。","乳突有各種問題時，把乳突鑿開（皮層的）。","乳突有各種問題時，把乳突切除拿掉，並鼓膜成形修整。","乳突有各種問題時，把乳突洞消除。","鼓膜穿孔時，做燒灼處理或透熱法。","把鼻部血管瘤或膿包排除拿掉。","鼻部全層撕裂傷時，做修補好。","把鼻部息肉（簡單）移除拿掉。","鼻部有各種問題時，把鼻成形修整。","鼻有各種問題時，把軟骨皮膚或軟骨黏膜移植。","鼻有各種問題時，把鼻成形修整（僅限於骨隆起修正）。","對鼻部後鼻腔切片或鼻內鏡做檢查。","咽部黏連時，做分離開。","把咽部小囊以內視鏡切除拿掉，或做移除拿掉。","咽部有各種問題時，做皮瓣手術或咽部成形修整。","咽部有各種問題時，把咽部切除拿掉（外側部），並舌切除拿掉。","額竇有各種問題時，做經外部手術。","鼻竇異物或其他問題時，做鼻內手術或異物移除拿掉。","把鼻竇感染功能性鼻竇篩骨或上頜骨引流出來。","上頜竇口和竇室廔管（不該有的通道）時，做閉合起來。","鼻竇有各種問題時，把額竇骨切除拿掉，並同時蝶骨切除拿掉。","針對耳全截除，做重新修建。","耳部有各種問題時，把耳道成形修整。","耳部有各種問題時，把耳道切開。","耳部有各種問題時，做單純鼓膜成形修整。","耳部有各種問題時，把聽小骨鏈重新修建，並同時鼓膜成形修整。","做中耳膿包或發炎手術。","中耳有各種問題時，做置放導管引流出來（包括鼓膜切開）。","內淋巴囊有各種問題時，把經乳突減壓。","迷路神經有各種問題時，把破壞或迷路切開。","乳突有各種問題時，把乳突切除拿掉（盡量清乾淨的或改良式）。","乳突有各種問題時，把乳突切除拿掉，並鼓膜成形修整和聽小骨重新修建。","乳突有各種問題時，做矯正性乳突切除拿掉。","鼓膜穿孔時，把鼓膜修補好。","對鼻部出血冷凍做治療。","把鼻部息肉（複雜）移除拿掉。","用雷射對鼻部後鼻腔做治療。","鼻部外型缺陷時，做完全重新修建。","鼻有各種問題時，做燒灼處理法或透熱法。","把鼻部鼻中隔成形修整，或把鼻黏膜下層切除拿掉。","把鼻部鼻甲骨黏膜下層切除拿掉，或把鼻甲切除拿掉。","把咽部囊腔或凹陷切除拿掉。","咽部腫瘤時，做部分切除拿掉，並頸淋巴結根除和皮瓣手術。","咽部有各種問題時，做局部切除拿掉，並第一次縫合起來。","咽部有各種問題時，把咽部切除拿掉，並舌切除拿掉和重新修建。","額竇有各種問題時，做盡量清乾淨的消除。","把鼻竇血腫或膿包鼻內引流出來。","把鼻竇感染功能性鼻竇鏡篩骨切除拿掉。","鼻竇有各種問題時，做盡量清乾淨的造口（開一個口）。","鼻竇有各種問題時，做鼻內手術。","用關節鏡做診斷性檢查。","用關節鏡做治療性手術。","用關節鏡檢查顳骨和下頜骨。","用支氣管鏡做檢查，並同時狹窄氣管擴張撐開。","用支氣管鏡做檢查，並同時有或沒有取一小塊組織檢查。","用支氣管鏡做檢查和支氣管肺泡灌洗。","針對支氣管鏡檢查和短支氣管，做肺取一小塊組織檢查。","把經大腸纖維鏡息肉切除拿掉。","透過膀胱鏡，把尿道擴張撐開。","用內視鏡做經鼻膽汁引流出來導管置入放進去。","用內視鏡做行膽汁導管置入放進去。","針對食道鏡、胃鏡、十二指腸鏡，把食道或胃靜脈瘤注射。","針對食道鏡、胃鏡、十二指腸鏡，把息肉切除拿掉或異物移除拿掉或止血。","用食道鏡做擴張撐開。","透過食道，把內管置入放進去。","用胎兒鏡做檢查。","透過消化道內視鏡，做腫瘤雷射治療。","用子宮鏡做診斷性檢查（併全身麻醉）。","用子宮鏡做診斷性檢查（無全身麻醉）。","透過膀胱鏡因膀胱頸阻塞，把外括約肌切開。","透過膀胱鏡，把異物或輸尿管導管移除拿掉。","透過膀胱鏡，把膀胱強制性水擴張撐開。","透過膀胱鏡，把輸尿管結石移除拿掉。","透過膀胱鏡，把輸尿管開口切開或切除拿掉。","透過膀胱鏡，把膀胱腫瘤切除拿掉（小於或等於1.5公分）。","透過膀胱鏡，把膀胱腫瘤切除拿掉（大於1.5公分）。","透過膀胱鏡，把輸尿管插管。","透過膀胱鏡，把輸尿管切開或輸尿管囊腫切除拿掉。","用膀胱鏡做檢查，並同時有無取一小塊組織檢查。","用膀胱鏡做檢查，並輸尿管擴張撐開。","透過內視鏡，把括約肌切除拿掉，並同時有無總膽管取石。","透過內視鏡，把膽道的擴張撐開。","用子宮鏡做治療性手術。","用雷射對治療性子宮鏡手術並做治療。","做治療性腹腔鏡手術（精卵取出、胚胎置入除外）。","針對腹腔鏡，做雷射治療。","把顯微喉部內視鏡手術並有無腫瘤切除拿掉。","用鼻部內視鏡做檢查。","用內視鏡做胰管和膽道造影檢查（ERCP）。","用腹膜鏡做檢查。","透過乙狀結腸鏡，把直腸腫瘤透熱法切除拿掉。","用鼻竇鏡做檢查。","用胸腔鏡做檢查，並同時肋膜粘黏分離開。","用胸腔鏡做檢查。","用縱膈腔鏡做檢查，並同時取一小塊組織檢查。"];
+var ITEMS = RAW.map(function(r, i){
+  return {id:r[0], cat:r[1], category:CAT_LABEL[r[1]], name:r[2], level:r[3], plain:PLAIN[i]};
+});
+
+/* 簡易容錯：異體字／簡體常見字互通（逐字對應，高亮位置才對得準） */
+var NORM_MAP = {
+  "臺":"台","顎":"頜","瘻":"廔","瘺":"廔","脓":"膿","韧":"韌","镜":"鏡","内":"內",
+  "视":"視","肠":"腸","胆":"膽","脏":"臟","髋":"髖","胫":"脛","颅":"顱","脑":"腦",
+  "关":"關","节":"節","带":"帶","疡":"瘍","肾":"腎","输":"輸","宫":"宮","颈":"頸",
+  "阴":"陰","茎":"莖","睾":"睪","摄":"攝","护":"護","线":"線","状":"狀","网":"網",
+  "声":"聲","气":"氣","肿":"腫","结":"結","织":"織","组":"組","开":"開","复":"復",
+  "术":"術","断":"斷","缝":"縫","伤":"傷","创":"創","扩":"擴","疮":"瘡","溃":"潰",
+  "烂":"爛","坏":"壞","这":"這","个":"個","与":"與","为":"為","无":"無","双":"雙",
+  "侧":"側","单":"單","颌":"頜","颚":"頜","瘘":"廔","阑":"闌","妈":"媽","针":"針","麦":"麥",
+  "纤":"纖","维":"維","机":"機","经":"經","体":"體","剥":"剝","离":"離","扎":"紮","静":"靜",
+  "脉":"脈","张":"張","隐":"隱","粘":"黏","愈":"癒"
+};
+function norm(s){
+  var out = "";
+  s = String(s || "").toLowerCase();
+  for (var i = 0; i < s.length; i++){
+    var ch = s[i];
+    out += NORM_MAP[ch] || ch;
+  }
+  return out;
+}
+ITEMS.forEach(function(it){ it.searchText = norm(it.name + " " + it.category + " " + it.id); it.nName = norm(it.name); });
+/* 同音搜尋（完全離線，不載入外部函式庫）：內嵌精簡拼音對照表，
+   涵蓋 1,046 筆手術名稱與分類、白話同義詞庫出現的全部漢字，
+   以及常用繁體字的同音字（注音選錯字／語音錯字備援）。
+   同音碼已去聲調，並做台灣口語正規化：zh=z、ch=c、sh=s、n=l、eng=en、ing=in；
+   破音字保留多個讀音（如長 chang/zhang），手術關鍵字讀音已校正
+   （廔 lou、疝 shan、痔 zhi、韌 ren、膿瘍 nong-yang、霰 xian、狄魁文 di-kui-wen、髁 ke、頜 he、顎 e）。 */
+var PINYIN_GROUPS = {"a":"啊腌阿","ai":"乃剴哀哎唉噫噯埃愛挨捱曖璦癌皚矮礙艾藹謁閡隘靄","an":"俺安岸庵按暗案氨盒菴諳鉗銨鞍鵪黯","ao":"傲凹嗷囂奧媼懊拗敖澆澳熬燠翱聱襖遨鏖鼇","ba":"八叭吧壩巴扒把拔捌杷湃灞爸疤笆罷耙芭跋霸靶","bai":"伯佰拜擘擺敗柏白百襬","ban":"並伴半姅彬扮扳拌搬斑板版班瓣瘢絆舨般豳辦鈑闆阪頒","bang":"傍幫徬梆棒榜磅紡綁膀蚌螃謗邦鎊","bao":"保刨剝剥包呆堡報寶抱暴曝瀑炮爆砲胞苞葆薄袍裒褒褓豹鉋鑤雹飽鮑","bei":"倍備北卑孛悖悲憊揹杯波焙狽盃碑箄背臂菩葡蓓被襬貝跋輩邶鋇陂","ben":"俸奔崩抨本榜泵甭畚笨繃苯蚌蹦迸","bi":"俾匕卑嗶壁妣婢媲幅幣庇弊弼彼必愎拂敝斃枇檗比沘泌璧畢痺瞥碧祕秘筆箄篦肥臂荸蔽薜蘗被裨襞詖賁跛蹕辟逼避鄙鉍閉陛陴馥鼻","bian":"便匾卞封弁扁拚汴砭編蝙褊變貶辨辮辯遍邊釆鞭","biao":"婊彪杓標膘表錶鏖鏢鑣驃鰾","bie":"別彆捌癟蔽鱉","bin":"丙並份併儐兵冰屏并彬拼摒柄檳殯濱瀕炳病秉稟繽臏豳賓鉼頻餅髕鬢","bo":"亳伯剝剥勃募博卜孛帛怕拍拔搏撥播擘柏檗泊波渤潑爆玻發白百箔簸簿缽脖膊舶菠蒲蔔蕃薄薜蘗跛鈸鉑駁魄","bu":"不佈卜哺埔埠堡布怖捕撲步簿補誧部鈽附","ca":"叉喳察岔差插搽擦查茶荼詫釵","cai":"儕彩才拆採材柴猜睬綵纔菜蔡裁豺財踩采釵齜","can":"佔儳剷单參嬋孱嶄巉慘慚懺摻攙殘毚潺澶燦璨產禪纏羼蟬蟾蠶諂讒讖鏟闡顫餐饞","cang":"倀倉倘倡傖償唱嘗嚐場娼嫦尚常廠徜悵敞昌暢氅淌滄猖肠脹腸臧艙萇蒼藏裳長鯧","cao":"剿勦吵嘈嘮嘲巢抄操晁曹朝槽漕潮澡濤炒糙紹綽縐草超造鈔","ce":"侧側冊坼宅尺廁徹惻扯拆掣撤斥測澈策赦車","cen":"丞乘倀傖僧呈城堪塵宸層岑帘忱懲成承撐敞晨曾枕槍橙櫬沈沉涔淨湛澄瀋琛疢疹盛盯瞋瞠秤程稱縝臣襯誠諶讖趁辰逞郢醒鎗鐺闖陳騁","ci":"伺侈刺匙叱司吃呎啻喫嗤嘯墀尺嵯廁弛恥慈抬拖持敕斥柴次此池治泜滋滯熾瓷疵痴癡磁祇祠离移笞翅胝茨茲薺蚩褫詞豉賜赤踟辭遲雌飭飾馳驪魑齒齣","cong":"傭充匆叢囪寵崇從憧樁樅沖涌淙潼盅種窗縱聰舂蔥虫蟲衝重","cou":"丑仇儔奏妯惆愁扭抽揍檮湊溴疇稠籌綢臭裯躊輳酬醜鈕","cu":"促儲出初助卒廚怵戚杵楚楮櫥歜淑畜矗硫礎簇粗絀絮芻處褚觸諸趣趨跦蹙蹴躇醋鋤錯除雛黜齣","cuan":"串傳喘團川惴爨穿竄篡舛船釧","cuang":"倉创創幢床愴疮瘡窗舂闖","cui":"催吹垂察崔悴捶摧椎槌淬炊璀瘁箠粹翠脆萃郵錘鎚陲隹","cun":"吋唇存寸忖春村淳皴純肫脣蠢醇鶉","cuo":"促厝啜嵯戳挫措搓撮斫昔最營磋簇綴綽荃踱蹉躇輟銼錯鏃齪","da":"塌塔大怛憚打搭疸瘩答褡躂達靼韃","dai":"代呆大岱带帶待怠戴歹殆毒玳袋貸迨逮黛","dan":"丹但单啖啗單彈忱怛憚憾撢擔旦檐氮淡澶澹疸石簞耽胆膽蛋訑詹誕贍","dang":"儅噹擋檔燙當瘍盪蕩襠讜鐺黨","dao":"倒儔刀到受叨導島悼搗燾盜禱稻裯蹈道","de":"地底得德登的","den":"凳嶝橙澄燈登瞪磴等蹬鄧","di":"低啻嘀地堤娣嫡帝底弔弟抵提敵柢棣櫂氐滌滴牴狄的砥笛第締翟荻蒂詆諦蹄迪逐遞適邸鏑隄題","dian":"佃典唸墊奠巔店惦殿滇澱玷甸癲碘蜓鈿電靛顛點","diao":"凋刀刁叼吊弔彫掉碉蜩調貂趙跳釣雕鯛鳥","die":"佚喋涉爹牒疊碟窒絰耋蝶褶諜跌踢軼迭鐵","din":"丁仃叮定盯訂酊釘錠頂鼎","dong":"冬凍動咚峒恫懂東棟洞湩甬筒胴董鼕","dou":"兜吋投抖斗枓瀆痘竇脰蚪讀豆逗逾都陡鬥","du":"嘟土堵塗妒度杜櫝毒渡瀆牘犢獨督睹竇竺篤肚蠹詫讀賭都鍍頓髑黷","duan":"断斷段短端緞耑鍛","dui":"兌堆奪對敦碓追鎚隊","dun":"噸囤墩惇敦沌燉盹盾豚蹲躉遁鈍頓","duo":"剁咄墮多奪度惰捶朵橢沱綞舵跺踱躲鐸陀隋馱","e":"俄厄呃哦啞噩堊娥婀峨惡愕扼曷歹玀萼蛾訛詻軛遏邑鄂鍔阿隘額顎颚餓鱷鵝","er":"二儿兒洱爾而耳貳邇餌","fa":"乏伐撥汎法琺發砝筏罰貶醱閥髮","fan":"伋凡反墦帆幡梵楓樊氾汎泛煩犯番礬範繁繙翻范蕃藩蟠販返釩飯","fang":"仿倣坊妨彷房放方枋紡肪舫芳訪防","fei":"匪吠啡妃屝廢怫扉斐沸痱紼翡肥肺腓芾菲裴誹費霏非飛","fen":"丰份俸分吩墳奉奮封峰忿愍憤扮捧棻楓氛汾泛烽焚瘋盼粉糞紛縫缝芬蜂諷豐賁逢酚鋒頒風馮鳳鵬","fou":"不否缶芣","fu":"付伏伕佛俘俯傅副匐咐報复夫婦孚孵富市幅府弗彿復怫扶拂撫敷斧服氟沸浮涪溥父甫福符紱紼縛脯腐腑腹膚芙芣芾莆菔蝠袱複覆訃負費賦賻赴趺輔輻釜鈇阜附頫馥駙麩","gai":"丐垓改概汽溉芥蓋該賅鈣骸","gan":"乾坩奸尷干幹感敢杆柑桿榦橄淦甘疳稈竿肝贛趕","gang":"亢伉剛岡崗扛抗杠槓港溝綱缸肛釭鋼","gao":"告咎搞杲槁浩皋睾稿篙糕縞羔膏蒿誥鎬高","ge":"个介個割各合咯哥噶屹戈擱格歌疙箇紇胳膈葛蓋蛤鉀鉻鎘閣閤隔革颌骼鬲鴿","gei":"給","gen":"亙哽埂庚恆更根梗痕硬羹耕耿艮賡跟邢頸颈","gong":"供公共功宫宮工廾弓恭拱攻汞礦紅肱蚣貢贛躬釭鞏龔","gou":"佝勾句垢夠媾拘搆枸構溝狗苟詬購遘鉤雊","gu":"估僱古呱咕固姑孤故枯沽滑牯瞽穀罟股苦菰蛄蠱詁谷賈轂辜鈷錮雇顧骨骰鴣鵠鼓","gua":"刮卦呱寡括挂掛瓜聒舌褂颳","guan":"串倌关冠官慣斡棺權灌琯盥管綸罐莞菅觀貫關館鰥鸛","guang":"光廣恍洸獷胱逛","gui":"傀劊匱圭晷桂桅概檜櫃歸珪瑰癸皈祈繪規詭貴跪軌閨鬼鮭鱖龜","gun":"棍混滾琯袞輥錕鯀","guo":"國堝幗摑果槨活渦猓聒蟈裹過郭鍋","hai":"亥咳嗨孩害氦浬海還駭骸","han":"函含喊寒嵌悍感憾捍撼旱桿榦汗涵淦漢瀚灘焊甘罕翰蚶酣鈐銲韓頷鼾","hang":"吭巷杭桁沆炕航行","hao":"嗥嚎壕好妞昊毫浩濠皋皓睾耗蒿號蠔豪貉郝鄗鎬顥","he":"何劾合呵和喝嚇壑害曷核河洽涸盍盒禾紇翮苛荷蚵褐訶貉賀赫轄郃閡闔霍頜颌鶴","hen":"亨哼很恆恨掀桁橫狠痕衡","hong":"哄宏弘泓洪港烘紅薨虹訌轟閎鬨鴻黌","hou":"侯候厚后吼喉堠後猴篌詬逅鱟","hu":"乎互呼唬囫壺弧忽惚戲戶扈护斛核楛沍湖滬濩狐琥瑚瓠穫糊羽胡葫虎蝴許護鈷雇鬍鵠","hua":"划劃化叱嘩學找樺滑猾畫稞花華話譁","huai":"喟坏壞徊懷槐淮踝","huan":"喚奐宦寰幻患換援桓歡汍洹渙澴灌煥環瘓皖眩緩豢還鍰鸛","huang":"凰幌徨恍惶慌晃洸湟煌璜皇磺篁簧肓芒茫荒蝗謊遑隍韹黃","hui":"匯卉喙回墮壞彗彙徊徽恢悔惠慧揮晦暉會毀沬溃灰燬燴琿皓睢穢繪茴蒐蕙虫虺蛔詼誨諱賄輝迴違韋麾","hun":"婚捆揮昆昏梡梱棍混渾湣琿葷餛魂","huo":"伙壑夥惑或擭活濩火獲禍穫豁貨越隻霍","ji":"乩亟伋倚其冀几劑勣即厝及吉唧嘰圾基奇妓姬嫉季寂寄居屐岌嵇己幾忌急悸戟戢技揖擊擠既暨期机棋棘楫極機汲洎激濟犄璣畸畿疾瘠磯祭稷稽積箕籍系紀級結給緝績繫繼羈肌脊芰薊薺藉蟻覬計訐記譏谿跡蹟躋輯際集雞霽革颳飢饑騎驥髻鯽麂齊","jia":"伽佳假傢價加嘉夏夾嫁家戛拮挾揩架柙浹甲痂稼胛茄莢葭袈豭賈迦鉀頡頰駕駱","jian":"件健僭儉兼前剪劍咸囝堅塹奸姦尖建揀撿柬檢檻殲毽淺減湔漸澗濫濺煎監瞼筧箋箭箴簡緘縑繭纖肩腱艦艱荐菅薦見諫賤踐錢鍊鍵鑑鑒閒間險韉餞騫鹹鹼","jiang":"僵匠姜將強彊槳江漿獎疆絳蔣薑虹講醬降韁","jiao":"交僑僥剿勦卻叫咬喬嘐嚼妖姣嬌攪教校椒橋澆激焦狡皎矯礁窖糾絞繳腳膠菽蕉蛟覺角跤較轎郊酵醮鉸餃驕鮫","jie":"亥介借偕傑劫唧嗟她姐孑屆戒截拮捷接揭暨杰桀桔楷渴潔界疥皆睫碣祖竭節籍結结羯节芥藉街解訐詰誡階髻","jin":"井京今僅儘兢勁噤境巾徑憬敬斤旌晉景晶檠津浸涇淨燼獷瑾璟痙盡睛矜禁竟競筋粳精經緊縉经胫脛茎荊莖菁蜻襟覲觔謹警近逕進金錦鏡镜阱陘青靖静靜頸颈饉驚鯨","jiu":"久九咎啾就廄揪救柩灸玖疚穋究糾繆臼舅舊赳酒韭鳩","ju":"且侷俱倨具劇句告咀姐娶局居屨巨懼拒拘拱掬據桔橘沮渠炬狙疽瞿矩砠租聚舉苣莒菊蛆足距跼踞車遽鄒鄹鉅鋤鋸雛鞠颶駒齟","juan":"倦卷圈娟捐捲涓狷眷絹蕊蜷踡身鐫雋鵑","jue":"倔劂厥噱嚼孓屈崛抉掘攫構決爵狂獗玨穴絕腳蕞蕨蛙覺角觼訣譎蹶較闋鱖鴃","ka":"卡咖咯喀","kai":"凱剴劾喫开愒愷愾慨揩楷溘豈開雉","kang":"亢伉坑康慷扛抗杭炕糠阬骯","kao":"拷槁烤犒考銬靠","ke":"克刻剋可咳喀嗑坷客恪柯棵殼渴溘盍瞌碣磕科稞窠緙苛蚵蝌課軻顆髁","ken":"吭啃坑垠墾懇硎肯脛鏗阬齦","kong":"倥孔崆恐控硿空腔","kou":"佝口叩寇扣毆釦","ku":"哭庫掘枯楛窟苦褲跨酷骷","kuai":"儈塊快會檜筷膾","kuan":"完寬梡棵款髋髖","kuang":"兄劻匡呈壙曠枉框況湟狂眶磺礦筐誑逛","kui":"傀匱喟夔奎愧揆歸溃潰盔睽窺簣缺葵虧踩逵餽魁","kun":"卵困坤崑捆昆梱焜琨睏綑錕頑餛髡","kuo":"廓扩括擴燭蛞闊","la":"内剌南吶呶哪啦喇垃娜拉拿捺摺癩納臘落藍蠟辣邋那鈉","lai":"乃來厲奈奶妳徠懶氖瀨癘癩睞籟耐萊賴迺","lan":"冉南喃囝婪嵐懶攔攤攬斕楠欄欖漣濫瀾烂煉爛男籃籣纜藍蘭襤覽諫赧闌阑難","lang":"噥囊廊曩朗榔浪狼琅瑯羹螂郎","lao":"佬勞呶嘮姥惱撈撓橈潦烙牢瑙癆絡老脑腦蟯酪鐃鬧","le":"了勒叻呢樂肋訥","lei":"儡內内勒壘嫘擂淚磊累縲羸耒肋蕾鐳雷類餒","len":"冷嫩愣楞稜而耐能","li":"位你例俐俚倪儷兒列利力勵匿厲叻吏呢哩唳喱壢妮妳娌尼怩慄慝戾捩擬旎暱曆李栗梨欐歷泣泥浬淚溧溺漓澧瀝犁犛狸珞理琍璃痢癘睨礪礫禮离立笠籬粒罹翮膩荔莉蒞蜊蝕蠡蠣裡貍逆邐酈醴里釐鋰鎘隸離霓霾靂颯驪鬲鯉麗黎","lian":"唸奩帘年廉廿念憐戀拈捻撚撿攆攣斂楝欄殮涊漣濂瀲煉碾簾粘練羸聯臉苓蓮輦輾連鍊鏈鐮零鰱黏","liang":"亮倆兩娘孃晾梁樑涼粱糧良諒輛釀量魎","liao":"了佬僇僚嘹嬝寥寮尿廖撩料暸潦燎療瞭繚聊裊遼鳥","lie":"例冽列劣咧囁孽幸捏捩捻栗洌涅烈獵聶臘臬裂躡邋鎳鑷顳鬣齧","lin":"令伶佞冰冷凌凜凝另吝嚀寧嶺年您懍拎擰昤林檸櫺泠淋濘燐獰玲琳璘疑痳磷稟綾羚翎聆臨苓苧菱蔆藺蛉賃躪轔遴鄰鈴陵零霖靈領鱗鴒麟齡","liu":"六劉妞忸扭柳榴泖流游溜瀏牛琉留瘤硫碌紐聊遛鈕鉚陸霤餾","long":"儂噥嚨壟寵弄攏朧濃瓏矓穠窿籠聾脓膿農隆隴龍龐","lou":"嘍婁廔摟樓漏瘘瘺瘻簍耨螻鏤陋露髏","lu":"侶僇六努呂嚕女奴婁屢履帑廬弩律怒慮戮擄旅樓櫓櫚氯滷濾瀘爐率瘻盧碌祿穋簍綠縷胬膂膚臚蘆虜褥褸谷賂路鋁錄鏤鑪閭陸露顱颅駑驢魯鱸鷺鹵鹿麓","luan":"亂卵孿巒攣暖灤煖鑾鸞","luo":"儸囉娜懦挪掉果格洛漯烙爍犖猓玀珞礫籮糯絡羅落蘿蝸螺裸諾路邏酪鉻鏍鑼雒需駱騾","ma":"嗎嘛妈媽嬤抹摩瑪痲碼罵螞蟆貊馬驀麻","mai":"埋派脈脉貍買賣邁霾麥麦","man":"埋屘幔幕慢曼滿漫瞞縵蔓蠻蹣鏝饅鰻","mang":"忙朦杗氓盲芒茫莽蟒龍","mao":"冒卯帽懋描毛泖犛瑁矛耄耗茂茅茆貌貓貿鉚錨髦","me":"么末麼","mei":"味墨妹媒媚寐昧枚某梅楣每沒沬湄煤玫眉糜美莓袂鎂霉魅黴","men":"們夢孟悶懣懵捫明朦檬氓滿濛燜猛甍盟瞑瞞矇艋萌蒙虻蜢蟒錳門霧","mi":"冪咪密弭彌敉汨泌瀰爾瞇祕秘米糜糸羋蜜覓謎謐迷靡麋","mian":"偭免冕冥勉娩棉沔泯湎澠眠綿緬面靦麵","min":"冥名命岷愍憫抿敏明暝民泯湣玟皿瞑茗萌螟酩銘閔閩鳴","mo":"佰冒勿嘿墨寞帕抹摩摸摹撫无末模歿沫漠無磨秣糢脈脉膜茉莫藐蘑蟆謨貊貌陌驀魔默","mou":"件某毋牟畝眸繆謀","mu":"募墓姆姥幕慕拇暮木模母沐牟牡牧畝目睦穆苜莫","ou":"偶區嘔握樞歐毆渥甌紆耦藕鷗","pai":"俳徘拍排派湃牌脾迫","pan":"伴判半卞叛審弁扳拌拚攀槃潘畔番盤盼磐胖般蟠踫蹣闆","pang":"乓仿傍彭彷徬房旁滂磅胖膀螃鎊龐","pao":"刨包匏咆庖抱拋泡炮皰砲胞苞袍跑鉋","pei":"佩倍呸啡培妃沛珮肺胚裴賠轡配陪","pen":"吩噴彭抨捧旁朋棚汾滂澎烹盆砰硼碰篷膨蓬踫逢鵬","pi":"丕仳僻副劈匹否啤坏埤媲屁庇扑批披枇毗琵疋疲痞癖皮睥篦紕罷脾裨譬辟鄱鈹闢陂陴霹鼙","pian":"便偏平扁片篇翩胼蝙褊辯駢騙","pin":"乒匕品坪姘娉嬪屏平憑拼枰泵牝瓶砰聘萍蘋評貧鉼頻顰馮","po":"剖叵坡婆泊潑珀破粕繁膊迫鄱醱釙霸頗魄","pou":"剖培涪裒部","pu":"仆僕匍噗圃埔扑扶撲普暴曝朴樸浦溥濮瀑璞脯莆菩葡蒲譜蹼鋪","qi":"七乞亟企俟其勤吃啟器圻奇契妻岐崎己悽愒慼憩戚技挈揭旗期杞枝柒棄棋棲槭欺歧气氣汽泣淇淒溪漆琦琪甭畦畸砌磧示祁祇祈祺稽綺緝耆臍萋訖豈起蹊迄錡饑騎鰭麒齊","qia":"價卡客恰洽","qian":"乾仟倩前千塹嵌愆搴柑欠歉涔淒淺潛牽筋箝簽籤縴纤腱虔謙譴遣遷鈐鉗鉛錢開阡韆騫黔齦","qiang":"嗆強彊戕搶槍檣牆繈羌腔薔鎗鏘","qiao":"俏僑喬峭巧悄愀愁憔招搞撬敲樵橇橋橾殼焦瞧硝竅翹蕉誚譙跤蹺鄗醮鍬雀鞘","qie":"且切妾怯愜挈捷漆砌竊茄鍥","qin":"侵倩傾勤卿噙声寢嶔情慶撳擎擒晴檠櫬欽氫沁浸涇清琴矜磬禽秦精罄芹蜻覃親請輕青頃鯖鯨","qiu":"丘仇囚惆愀梂毬求泅球秋蚯裘邱酋鞦鰍鳩龜","qu":"劬區去取娶屈嶇巨戌曲渠璩瞿組苣蛆蛐衢誇趣趨跼軀遽鞠驅麴齲","quan":"佺全券勸圈圳拳拴捲權泉犬甽畎痊荃蜷詮踡銓顴","que":"卻榷決瘸確缺闋闕雀鵲","qun":"群裙遁","ran":"冉染然燃苒髯","rao":"嬈擾橈繚繞蟯饒","re":"偌惹熱若","ren":"人仁仍仞任刃壬妊忍戎扔涊稔紉耳荏衽認軔韌韧飪","rong":"冗容嶸戎榕榮溶熔絨茸蓉融鎔隔頌","rou":"揉柔肉蹂鞣","ru":"乳儒入嚅如孺月汝濡燸肉茹蠕褥辱","ruan":"濡燸軟阮","ruo":"偌弱惹溺篛若鶸","sa":"傻剎卅廈撒杉殺沙灑煞砂紗莎蔡薩裟賒霎颯鯊","sai":"塞思晒曬殺篩腮色賽鰓","san":"三傘刪善壇姍山扇摻擅攙散杉柵檀汕潸煽珊疝禪糝縿繕纔羶膳舢芟衫訕贍跚閃陝霰鱔","sang":"上伤傷商喪嗓尚晌桑殤裳觴賞","sao":"勺召哨嫂少捎掃搔杓梢燒燥稍紹繅芍邵鞘韶騷","se":"嗇塞奢寨射懾折拾捨摄攝歙涉漬澀瑟睫碟社穡舌舍色葉薔蛇蛞設賒赦鉍麝","sen":"丞乘什伸信僧剩勝升參呻哂声姓娠嬸審慎昇森沈深滲澠瀋牲甚生甥申盛省砷神笙紳繩聖聲肾脤腎莘蜃賸身陞震","si":"世事什仕以伺似使侍俟兕勢匙十史司嗜嗣嘶噬四塒士失奭始姒室實寺尸屍屎峙已巳市師廝式弒徙思恃拭拾撕斯施是時析柿死殖氏泗液溼澤濕獅矢石示祀祠私筮篩糸絲繹耜肄肆舐虱蝕蝨螫視视試詩誓識豉豕赫軾逝遞適郝釋食飭飴飼飾駛駟鷥","song":"宋崧嵩忪悚慫松淞聳訟誦送頌鬆","sou":"受叟售嗽嗾壽守手授搜擻收敕族熟狩獸瘦綬艘蒐藪颼餿首","su":"俗俞倏卹叔售嗉囌塑塾墅夙孰宿屬庶恕戍抒搬數暑曙書朮术朱束杼梳樞樹橾殊淑溯漱熟甦疋疏穌簌粟素縮署肅舒菽蓿蔬薯藪藷蘇蜀術訴豎贖輸输述透速酥野鐲黍鼠","suan":"拴栓汕涮痠算蒜踹酸閂","suang":"双塽孀淙爽雙霜","sui":"尿彗歲水燧睡睢碎祟稅穗粹綏蓑誰誶遂邃隋隧隨雖髓","sun":"俊吮孫損榫潠盾瞬筍舜蓀順飧餐","suo":"些勺唆嗦嗽妁娑所抄朔梭歲溯濯爍犧獻瑣碩簑索縮莎蓑藥衰說鎖鑠","ta":"他塌塔太她它拓搭撻榻漯濕牠獺踏蹋達遝遢韃","tai":"台太態抬檯汰泰胎能臺苔薹跆颱","tan":"但嘆坍坦壇彈探撢攤曇檀歎毯漢潭澹灘炭痰癱碳罈胆舔蕈袒覃談譚貪","tang":"倘儻唐堂塘帑搪擴棠淌湯燙瑭糖膛蕩螳趟躺醣鏜黨","tao":"啕套掏桃檮洮淘滔濤燾籌絛綢萄討逃陶韜頫饕","te":"匿式慝特職貸","ten":"滕疼籐藤謄騰","ti":"体剃剔啼嚏堤屜弟悌惕提是替梯棣涕緹肆蟬衹詆諦踢蹄躍逖銻錫隄題體","tian":"佃典吞填天忝恬沾添滇甜田畋瞋腆舔鈿闐靦","tiao":"佻姚挑桃條眺稠窕蜩覜調跳迢鯈","tie":"帖蝶貼鐵餮","tin":"亭停听奠婷庭廳廷挺梃汀聽艇蜓霆","tong":"僮同峒彤恫恿慟桐桶洞潼痛瞳童筒統通銅鼕","tou":"偷愉投褕諭諳透頭骰","tu":"余兔凸吐圖土塗屠徒禿突荼菟途酴","tui":"推腿蛻褪退頹","tuo":"他佗唾妥它惰托拓拖柝橢池沱牠脫託跎陀馱駝鴕","wa":"凹哇娃媧挖瓦窪蛙襪譁鞋","wai":"外崴歪","wan":"丸剜娩婉完宛彎惋挽晚汍灣玩皖碗綰腕莞莧萬蜿豌貫輓關頑","wang":"亡匡妄尢往忘惘旺望枉汪王皇網网罔輞魍","wei":"为于位倭偉偎偽危味唯喂圍圩委威娓尉尾崴巍帷幃微惟慰未机桅洧渭濰為煨猥畏痿立維緯维胃芟萎葦蔚薇衛褽諉謂逶違遺闈韋餵魏鮪","wen":"免刎吻問嗡塭壅抆文昧汶溫玟甕瘟穩紊紋翁聞蓊蚊限雯","wo":"倭喔堝夭我握撾擭斡沃渥渦瘟窩臥萵蝸齷","wu":"五亡伍侮兀務勿午吳吾唔嗚圬塢嫵寤屋巫悟惡憮戊捂无晤梧武毋汙污烏無物舞蕪蜈誣誤鎢霧騖鵡鼯齬","xi":"係僖兮吸咦唏喜嘻夕奚媳嬉屎嵇希席徙息悉惜愾戲撕既昔晞晰曦析棲檄歙氣汐洗淅溪潟烯熄熙熹犀犧璽瘜矽禧稀系細繫羲習翕膝蓆蜥蜴蟋襲西訢譆谿蹊釐錫隙鰓","xia":"下俠匣呷嚇夏峽廈押斜暇柙浹煆狎狹瑕瞎葭蝦轄遐郃霞黠","xian":"仙僩先咸啣姍嫌嫻寰峴弦憲捍掀探暹洗涎濂灑獻現矣祆秈筧絃線縣縿纖纤线羨肩脅腺舷莧蘚蜆見賢軒銑銜閑閒限陷險霰顯餡鮮鹹","xiang":"亨享傢像向嚮巷庠廂想樣橡湘瓖相祥箱翔襄詳象鄉鑲降響項餉饗香鬨","xiao":"俏傚削呼哮唬嘐嘯囂孝宵小崤搜撓效曉校梟消淆瀟爻狡硝笑篠簫絞肖芍蕭詨逍銷霄驍驕","xie":"些偕勰協卸唏契寫屑懈挾接擷攜斜械楔榭歇汁泄洩溉潰瀉燮紲脅蟹蠍血褻諜諧謝豫迦邂邪鞋頁頡鮭","xin":"信倖刑型姓尋幸形心性悻惺新昕星杏欣款熒猩省硎腥興芯莘薪行訢辛邢醒釁鋅陘馨","xiong":"兄兇凶匈洶熊胸雄","xiu":"休修咻嗅宿岫朽溴煦秀繡羞脩臭莠袖鏽","xu":"休勗卹吁咻噓圩墟婿嶼序徐怵恤戌敘旭栩洫煦畜絮緒續胥蓄蓿虛訏許酗需須頊鬚","xuan":"券喧宣懸撰旋昕晅暄暖洵渲漩澴炫煖玄玆璿瓊癬盤眩絃絢絹縣萱諼軒選鉉","xue":"削噱學穴薛血雪靴","xun":"勛勳壎孫尋巡巽徇循旬梭殉汛洵浚潠潭潯濬燻絢荀葷蕈薰訊訓詢迅遜醺馴","ya":"丫亞厭呀啞堊壓崖御押札歇氬浥涯烏牙琊芽蚜衙訝軋邪閘雅鴉鴨鵪","yan":"俺偃儼兗厭咽唁嚥嚴堰奄妍嫣宴岩巖巡庵延彥掩晏檐殷氤沿涎淡淫淹湮演炎焉焰煙燄燕狠癌眼研硯筵簷縯胭腌艷菴菸衍言諺豔贗這郾醃釅鉛閻雁靨顏饜驗魘鹽鼴","yang":"仰佯央徉怏恙揚昂映暘楊樣殃氧泱洋漾烊煬疡瘍癢秧羊英詳鍚陽鞅颺養鴦","yao":"么僥吆咬堯夭妖姚崤幼搖曜杳榣洮爻猶瑤由瘧窈窯約耀肴腰舀藥要謠遙邀鑰陶餚鷂","ye":"也冶噎墅夜射掖暍曄曳椰業液爺耶腋葉蠱謁鄴野靨頁餘","yi":"一乙也亦以伊佚佾依倚偯儀億刈劓印咦咿噎噫囈圯壹夕失夷奕姨姬宜尾屹已巳帟弈弋彝役怠怡意憶懿抑揖施旖易栘椅毅沂泄洩洫浥溢漪焉熙犄異疑疙疫痍益睪矣礙移紲維綺縊繹義羿翌翳翼肄胰臆艾藝蛇蛾蜴蟻衣袂裔訑詣誼譯議貽軼迆迤迭逸遺邑醫釋錡鎰頤飴驛黝","yin":"印吟听呎哽嚶因圻垠塋壹夤央姻嬰嬴寅尹引影慇應映景楹櫻殷氤沂淫湮潯瀛熒營瑛瑩瓔癮盈硬穎縈縯繩纓罌胤膺英茵莖蔭蚓螢蠅贏迎逞郢鄞銀阴陰隐隱霪音韹飲鶯鷹鸚","yong":"佣俑傭勇壅容庸恿慵擁永泳涌湧用甬臃蛹詠踴遇邕鄘雍","you":"佑侑優又友右囿宥尢尤幼幽悠憂攸有柚油泅游牖猶猷由疣祐聱脩莠誘遊郵酉釉鈾魷鯈黝鼬","yu":"与予于余俞吁吳吾唷喻噢圄圉域堉妤娛嫗宇寓尉峪崛嶼庾御愈愉愚慾懊或敔於昱栩榆欲歟毓汙浴淤渝漁澦澳煜煨熨燠獄玉瑜瘀瘉癒盂禦禹禺竽籲粥紆羽聿育腴臾與舒芋菸萸蔚虞蝓蟈衙裕褕覦語諛諭譽豫輿迂逾遇郁隅雨雩預餘馭鬱魚齬","yuan":"允元冤原員園圓垣媛宛怨愿捐援沅涓淵湲源爰猿緣苑袁轅遠阮院隕願騵鳶鴛","yue":"刖妁岳嶽悅曰月樂玥籥粵約越躍軏鑠鑰閱","za":"乍偺匝吒咋咱喋喳扎插搾札柞查柵榨渣炸眨砟砸紮臢蚱詐軋閘雜齟","zai":"仔債再哉在宅宰寨才摘擇栽災祭窄翟責載齋","zan":"佔偺占咱展嶄戰斬暫棧氈沾湔湛瓚盞瞻站簪粘綻臢蘸袒詹謙譫讚贊輾鏨霑顫點","zang":"丈仗奘帳幛张張彰戕掌杖樟漲漳獐璋瘴章脏脹臟臧葬藏蟑賬贓長障髒","zao":"兆召啁嘲噪找招早昭晁朝棗棹槽櫂沼澡灶炤照燥爪皂窖糟繅罩肇草藻蚤詔譟趙躁造遭釗鑿","ze":"仄侧側則咋哲嘀嘖囁堵折措摺擇攝浙澤睪稷笮者聶蔗蜇螫褚褶謫責赭輒轍这這遮陬鷓","zei":"賊这鯽","zen":"丁偵僭唇圳增崢幀征徵怎怔慎憎戡承拯振掙政整斟曾朕枕楨榛正爭猙珍甄甽疹症癥真睜瞠砧禎箏箴綜縝繒臻蒸診証諍證貞賑贈趁趟鄭針錚鎮针陣陳震鯖鴆鼎","zi":"之事仔值制卮只吱咨咫址埃執姊姪姿子字孜孳實峙幟徵志恃恣抵指摭摯擲支旨智枝梓梔植櫛次止殖氏汁治泜淄滋滓滯漬炙玆疵痔痣直知砥祁祉祗秩稚窒籽紙紫緇緻織织置耆職肢胝脂自至致芝芷茲蛭蜘衹製訾誌諮貲資質趾躑躓輊輜遲鋅錙隻雉髭齜","zong":"中仲傯冢塚宗從忠忪棕樅盅眾種童粽終綜縱總肿腫董蚣蟲衷踵蹤重鍾鐘鬃","zou":"侏冑周咒啁啄喙奏妯宙州帚揍晝注洲皺祝籀粥紂縐肘育胄舟芻走軸週鄒鄹鈾陬驟","zu":"主之佇住侏俎助卒囑屬庶拄族朮术朱杼枓柱株楮注淬渚煮燭珠矚砠硃祖祝租竹竺筑箸築組组苧茁茱著藷蛀蛛註詛誅諸豬貯足跦蹴躅軸逐逗銖鏃鑄阻除駐","zuan":"傳僎囀專巽撰沌湍磚篆纂耑賺轉鑽顓","zuang":"僮壯奘妝幢憧撞樁状狀莊裝","zui":"咀嘴垂堆墜惴摧最椎槌箠綴罪致蕞贅追醉錐隊隧隹","zun":"僎准尊屯撙樽淳準盹純肫諄蹲遵飩","zuo":"乍佐作做卓啄坐左座拙挫捉撮擢斫昨柞桌棹涿準濁濯灼琢祚笮箸繳茁著躅酌醋鐲鑿"};
+var CHAR_CODES = {};
+Object.keys(PINYIN_GROUPS).forEach(function(code){
+  var chars = PINYIN_GROUPS[code];
+  for (var i = 0; i < chars.length; i++){
+    var ch = chars[i];
+    (CHAR_CODES[ch] = CHAR_CODES[ch] || []).push(code);
+  }
+});
+function charCodes(ch){ return CHAR_CODES[norm(ch)] || CHAR_CODES[ch] || null; }
+function textCodes(text){
+  var out = [];
+  for (var i = 0; i < text.length; i++) out.push(charCodes(text[i]));
+  return out;
+}
+/* 載入時預先算好每筆名稱的無聲調同音碼並快取，打字時不重算全部 */
+ITEMS.forEach(function(it){ it.nameCodes = textCodes(it.nName); });
+/* 附表原列同名不同等級（共 3 組）：下頜骨髁突切除術、上頜骨之LefortII骨折行復位及固定術、尿道廔管關閉術 */
+var DUP_NAMES = {};
+(function(){
+  var byName = {};
+  ITEMS.forEach(function(it){ (byName[it.name] = byName[it.name] || []).push(it.level); });
+  Object.keys(byName).forEach(function(n){
+    var lv = byName[n];
+    if (lv.length > 1 && lv.some(function(x){ return x !== lv[0]; })) DUP_NAMES[n] = 1;
+  });
+})();
+function superficialNote(name, level){
+  if (level > 2) return "";
+  if (!/異物|撕裂傷|裂傷|表淺|擴創|縫合|指甲/.test(name)) return "";
+  return '<div class="warn-note">※ 需有實際手術行為（如麻醉、切開、縫合）並開立診斷書，單純夾除或換藥可能被認定為門診處置不賠</div>';
+}
+
+var state = {
+  units: 1, plan: "life", cat: "ALL", query: "", limit: 40,
+  selected: [],           /* {key,id,name,cat,category,level,qty,manual} */
+  manualLevel: null, manualSeq: 0
+};
+var PAGE = 40;
+
+/* ---------- 家人存檔（只存這台裝置 localStorage） ---------- */
+var LS_KEY = "psi-surgery-profiles-v1";
+var ITEM_BY_ID = {};
+ITEMS.forEach(function(it){ ITEM_BY_ID[it.id] = it; });
+var profiles = [];
+var currentProfileId = null;
+var profileSeq = 0;
+
+function defaultProfile(name){
+  profileSeq++;
+  return {id:"p" + Date.now().toString(36) + "-" + profileSeq, name:name,
+    plan:"life", units:1, selected:[], manualSeq:0};
+}
+function currentProfile(){
+  for (var i = 0; i < profiles.length; i++)
+    if (profiles[i].id === currentProfileId) return profiles[i];
+  return profiles[0] || null;
+}
+function sanitizeSelected(list){
+  if (!Array.isArray(list)) return [];
+  var out = [], seen = {};
+  list.forEach(function(it){
+    if (!it || typeof it.name !== "string" || !it.name) return;
+    var level = Math.round(it.level);
+    if (!(level >= 1 && level <= 8)) return;
+    var key = typeof it.key === "string" && it.key ? it.key : ("manual-" + Math.random().toString(36).slice(2));
+    if (seen[key]) return;
+    seen[key] = 1;
+    var src = it.id ? ITEM_BY_ID[it.id] : null;
+    out.push({
+      key:key, id:src ? src.id : null,
+      name:src ? src.name : it.name,
+      cat:src ? src.cat : (typeof it.cat === "string" ? it.cat : null),
+      category:src ? src.category : (typeof it.category === "string" ? it.category : "比照相當等級"),
+      level:src ? src.level : level,
+      qty:Math.max(1, Math.min(99, Math.round(it.qty) || 1)),
+      manual:src ? false : !!it.manual,
+      plain:src ? src.plain : undefined
+    });
+  });
+  return out;
+}
+function loadProfiles(){
+  var raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) {}
+  if (raw){
+    try {
+      var data = JSON.parse(raw);
+      if (data && Array.isArray(data.profiles) && data.profiles.length){
+        profiles = data.profiles.filter(function(p){ return p && typeof p.name === "string" && p.name; })
+          .map(function(p){
+            return {id:String(p.id || ("p" + (++profileSeq))), name:p.name.slice(0, 20),
+              plan:p.plan === "term" ? "term" : "life",
+              units:Math.max(1, Math.min(999, Math.round(p.units) || 1)),
+              selected:sanitizeSelected(p.selected),
+              manualSeq:Math.max(0, Math.round(p.manualSeq) || 0)};
+          });
+        if (profiles.length){
+          currentProfileId = data.currentId;
+          if (!currentProfile()) currentProfileId = profiles[0].id;
+          return;
+        }
+      }
+    } catch (e) {}
+  }
+  /* 第一次使用：建好家人1～家人10，畫面上現有內容併入第一份 */
+  profiles = [];
+  for (var i = 1; i <= 10; i++) profiles.push(defaultProfile("家人" + i));
+  profiles[0].plan = state.plan;
+  profiles[0].units = state.units;
+  profiles[0].selected = state.selected.slice();
+  profiles[0].manualSeq = state.manualSeq;
+  currentProfileId = profiles[0].id;
+  saveProfiles();
+}
+function syncStateToProfile(){
+  var p = currentProfile();
+  if (!p) return;
+  p.plan = state.plan;
+  p.units = state.units;
+  p.selected = state.selected.map(function(it){
+    return {key:it.key, id:it.id, name:it.name, cat:it.cat, category:it.category,
+      level:it.level, qty:it.qty, manual:it.manual};
+  });
+  p.manualSeq = state.manualSeq;
+}
+function saveProfiles(){
+  syncStateToProfile();
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({profiles:profiles, currentId:currentProfileId}));
+  } catch (e) {}
+}
+function profileOptionLabel(p){
+  return p.name + "（" + (p.plan === "term" ? "定期TSI" : "終身") + "・" + p.units + "單位）";
+}
+function renderProfileSelect(){
+  var sel = $("profileSelect");
+  sel.innerHTML = profiles.map(function(p){
+    return '<option value="' + esc(p.id) + '"' +
+      (p.id === currentProfileId ? " selected" : "") + ">" + esc(profileOptionLabel(p)) + "</option>";
+  }).join("");
+  sel.value = currentProfileId;
+  $("profileDelete").disabled = profiles.length <= 1;
+  $("profileDelete").style.opacity = profiles.length <= 1 ? ".4" : "";
+}
+function applyProfile(p){
+  if (typeof disarmClearAll === "function") disarmClearAll();
+  currentProfileId = p.id;
+  state.plan = p.plan;
+  state.units = p.units;
+  state.selected = sanitizeSelected(p.selected);
+  state.manualSeq = p.manualSeq || 0;
+  state.selected.forEach(function(it){
+    var m = /^manual-(\d+)$/.exec(it.key);
+    if (m) state.manualSeq = Math.max(state.manualSeq, parseInt(m[1], 10));
+  });
+  $("unitsInput").value = String(state.units);
+  renderProfileSelect();
+  refresh();
+}
+function nextProfileName(){
+  var used = {};
+  profiles.forEach(function(p){ used[p.name] = 1; });
+  for (var i = 1; ; i++) if (!used["家人" + i]) return "家人" + i;
+}
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function fmt(n){
+  return Math.round(n).toLocaleString("zh-TW", {minimumFractionDigits:0, maximumFractionDigits:0});
+}
+function itemAmount(level){ return UNIT[level] * state.units; }
+function findSel(key){
+  for (var i = 0; i < state.selected.length; i++)
+    if (state.selected[i].key === key) return state.selected[i];
+  return null;
+}
+function medicalAmount(){
+  return state.selected.reduce(function(s, it){ return s + itemAmount(it.level) * it.qty; }, 0);
+}
+function careAmount(){
+  return state.plan === "life" ? Math.round(medicalAmount() * 0.5) : 0;
+}
+function totalAmount(){
+  return medicalAmount() + careAmount();
+}
+function planLabel(){
+  return state.plan === "life" ? "終身 PSI / NPSI（含50%療養金）" : "定期 TSI（無療養金）";
+}
+function totalQty(){
+  return state.selected.reduce(function(s, it){ return s + it.qty; }, 0);
+}
+
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+
+/* ---------- 主卡 ---------- */
+function renderTotal(){
+  $("totalNum").textContent = fmt(totalAmount());
+  var n = state.selected.length, q = totalQty();
+  $("totalCount").textContent = n === 0 ? "尚未選擇手術"
+    : ("已選 " + n + " 項" + (q !== n ? "（共 " + q + " 次）" : ""));
+  var med = medicalAmount(), care = careAmount();
+  $("totalBreakdown").innerHTML =
+    '<span class="bd-type">' + esc(planLabel()) + "</span>" +
+    "<span>手術醫療金 <b>NT$ " + fmt(med) + "</b></span>" +
+    (state.plan === "life"
+      ? "<span>手術療養金（50%）<b>NT$ " + fmt(care) + "</b></span>"
+      : "");
+  $("selCount").textContent = n === 0 ? "" : ("共 " + n + " 項");
+  var foot = $("selFoot");
+  foot.style.display = n === 0 ? "none" : "block";
+  foot.innerHTML =
+    '<div class="frow"><span>手術醫療金小計</span><b>NT$ ' + fmt(med) + "</b></div>" +
+    (state.plan === "life"
+      ? '<div class="frow"><span>手術療養金（50%）</span><b>NT$ ' + fmt(care) + "</b></div>"
+      : '<div class="frow"><span>定期 TSI（無療養金）</span><b>NT$ 0</b></div>') +
+    '<div class="frow grand"><span>預估理賠總額</span><span class="sum">NT$ ' + fmt(totalAmount()) + "</span></div>";
+  var segBtns = $("planSeg").querySelectorAll("[data-plan]");
+  for (var i = 0; i < segBtns.length; i++){
+    var on = segBtns[i].getAttribute("data-plan") === state.plan;
+    segBtns[i].classList.toggle("on", on);
+    segBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function setUnits(v, updateInput){
+  if (isNaN(v)) v = 1;
+  v = Math.max(1, Math.min(999, Math.round(v)));
+  state.units = v;
+  if (updateInput !== false) $("unitsInput").value = String(v);
+  renderTotal(); renderResults(); renderSelected();
+  saveProfiles(); renderProfileSelect();
+}
+
+/* ---------- 搜尋與結果 ---------- */
+/* 白話搜尋：拆詞、去贅詞、同義詞擴充、依吻合程度排序；不自動加入清單 */
+var SYN = [
+  ["膝蓋",["膝關節","膝"]],["肩膀",["肩"]],["腳踝",["腳踝","踝"]],["手腕",["手腕","腕"]],
+  ["下巴",["下頜"]],["眼睛",["眼"]],["耳朵",["耳"]],["鼻子",["鼻"]],["嘴巴",["口腔"]],
+  ["脖子",["頸"]],["肚子",["腹"]],["屁股",["肛門"]],["骨頭",["骨"]],["筋",["肌腱","韌帶"]],
+  ["盲腸炎",["闌尾"]],["盲腸",["闌尾","盲腸"]],["攝護腺",["前列腺"]],["膿包",["膿瘍","引流"]],
+  ["膽結石",["膽囊","總膽管"]],["尿路結石",["輸尿管結石","膀胱結石","腎結石"]],
+  ["鼻中膈",["鼻中隔"]],["耳膜",["鼓膜"]],["聲帶",["喉"]],["痔瘡",["痔核","肛門"]],
+  ["脫腸",["腹股溝或股疝氣","疝氣"]],["漏尿",["尿失禁","應力性失禁","失禁"]],["子宮肌瘤",["肌瘤","子宮纖維瘤","纖維瘤"]],
+  ["腕隧道",["手腕隧道","腕隧道"]],["甲狀腺結節",["甲狀腺"]],
+  ["乳癌",["惡性乳房","乳房腫瘤"]],["大腸癌",["結腸","直腸"]],["胃癌",["胃腫瘤","胃"]],
+  ["肺癌",["肺"]],["肝癌",["肝"]],["子宮頸癌",["子宮頸"]],["卵巢癌",["卵巢"]],
+  ["斷了",["斷裂","撕裂","修復","重建"]],["斷掉",["斷裂","撕裂","修復","重建"]],
+  ["撕裂了",["撕裂","斷裂","修復"]],["拿掉",["切除","摘除","移除","截除","取除"]],
+  ["切掉",["切除","摘除","移除","截除"]],["割掉",["切除","摘除","移除"]],
+  ["摘掉",["摘除","切除","移除"]],["拿走",["移除","切除","摘除"]],["割",["切除","摘除"]],
+  ["換掉",["置換","植入","移植","更換"]],["更換",["更換","置換","植入"]],
+  ["換",["置換","植入","移植","更換"]],["裝",["植入","置入","裝入","置放"]],
+  ["推回原位",["復位"]],["接回去",["再植","重植","吻合"]],
+  ["縫起來",["縫合"]],["綁住",["結紮"]],["綁起來",["結紮"]],["打碎",["碎石"]],
+  ["清乾淨",["廓清","根治","清除","刮除"]],["清掉",["清除","刮除","廓清"]],
+  ["切一小塊",["切片"]],["開一個口",["造口","造孔"]],["撐開",["擴張"]],
+  ["鬆開",["放鬆","鬆解","釋放"]],["固定住",["固定"]],["打針",["注射"]],
+  ["燒掉",["燒灼","雷射"]],["電燒",["燒灼","雷射"]],["破掉",["破裂"]],
+  ["堵住",["阻塞","栓塞","狹窄"]],["塞住",["阻塞","栓塞","狹窄"]],
+  ["發炎",["炎","感染"]],["長膿",["膿瘍","引流"]],["長腫瘤",["腫瘤"]],
+  ["腫起來",["水腫"]],["扭傷",["韌帶","脫臼","脫位","裂傷","撕裂"]],["拉傷",["撕裂","裂傷"]],["半月板",["半月板","膝"]],
+  ["椎間盤",["椎間盤","脊柱"]],
+  /* 白話俗稱 → 正式名稱候選（越前面越優先；每筆標籤會寫出來源） */
+  ["墜腸",["腹股溝或股疝氣","疝氣"]],["切膽",["膽囊","總膽管"]],["膽囊炎",["膽囊","總膽管"]],
+  ["膽囊結石",["膽囊","總膽管"]],["媽媽手",["狄魁文氏","腱鞘"]],
+  ["針眼",["霰粒腫","眼瞼"]],["麥粒腫",["霰粒腫","眼瞼"]],
+  ["裝支架",["冠狀動脈成形","冠狀動脈","心導管"]],
+  ["通血管",["冠狀動脈成形","冠狀動脈","心導管"]],
+  ["心導管檢查",["心導管","冠狀動脈"]],
+  ["骨刺",["椎間盤","椎板","脊柱"]],
+  ["人工關節",["關節置換"]],["人工膝關節",["膝關節，全關節置換","關節置換"]],
+  ["人工髖關節",["全髖關節置換","關節置換"]],
+  ["退化性關節炎",["關節置換","關節"]],["膝蓋退化",["膝關節","關節置換"]],
+  ["粉瘤",["粉瘤","皮脂囊腫"]],
+  ["大腸鏡",["大腸纖維鏡","乙狀結腸鏡"]],["大腸息肉",["大腸纖維鏡","息肉"]],
+  ["胃鏡",["胃鏡","食道鏡"]],["結石",["腎結石","輸尿管結石","膀胱結石","結石","碎石"]],
+  ["攝護腺肥大",["前列腺"]],["前列腺肥大",["前列腺"]],
+  ["板機指",["板機指","腱鞘"]],["五十肩",["肩關節","肩"]],
+  ["腕隧道症候群",["手腕隧道","腕隧道"]],
+  ["坐骨神經痛",["椎間盤","椎板","脊柱"]],["坐骨神經",["椎間盤","椎板","脊柱"]],
+  ["腰椎間盤突出",["椎間盤","脊柱"]],["脊椎滑脫",["脊椎融合","脊柱","融合術"]],
+  ["人工水晶體",["眼內水晶體","水晶體","白內障"]],
+  ["視網膜剝離",["視網膜剝離","視網膜"]],["飛蚊症",["玻璃體"]],
+  ["鼓膜破洞",["鼓膜"]],["耳膜破洞",["鼓膜"]],
+  ["扁桃體",["扁桃腺"]],["扁桃腺發炎",["扁桃腺"]],
+  ["輸精管結紮",["輸精管切除","輸精管"]],["輸卵管結紮",["輸卵管"]],
+  ["卵巢囊腫",["卵巢"]],["卵巢癌",["卵巢"]],
+  ["瘜肉",["息肉"]],["鼻息肉",["鼻部息肉","息肉"]],["聲帶息肉",["喉腫瘤","喉"]],
+  ["靜脈曲張",["靜脈曲張","隱靜脈"]],["精索靜脈曲張",["精索","靜脈曲張"]],
+  ["洗腎廔管",["動靜脈廔管","動靜脈分流"]],["洗腎",["動靜脈廔管","動靜脈分流"]],
+  ["狐臭",["汗腺","腋下多汗症"]],["腋下多汗",["汗腺","腋下多汗症"]],
+  ["拇指外翻",["拇趾外翻","腳拇趾外翻"]],
+  ["十字韌帶",["膝關節韌帶","韌帶"]],["半月板破裂",["半月板"]],
+  ["骨裂",["骨折"]],["脫臼",["脫臼","脫位"]],["斷指",["手指重植","截指"]],
+  ["燒燙傷",["燒傷","植皮","焦痂"]],["腸沾黏",["腹腔黏連","黏連"]],["沾黏",["腹腔黏連","黏連"]],
+  ["鼻竇炎",["鼻竇"]],["中耳炎",["中耳","乳突","鼓膜"]],
+  ["甲狀腺亢進",["甲狀腺"]],["副甲狀腺亢進",["副甲狀腺"]],
+  ["腎上腺腫瘤",["腎上腺"]],["腦下垂體腫瘤",["腦下垂體"]],["腦瘤",["顱內腫瘤","腦"]],
+  ["三叉神經痛",["三叉神經"]],["心律不整",["心律不整"]],
+  ["心臟瓣膜",["心瓣膜","瓣膜"]],["心律調節器",["心律調整器"]],
+  ["節律器",["心律調整器"]],["隱睪",["睪丸"]],
+  ["乳房纖維囊腫",["乳房腫塊","乳房"]],["肝腫瘤",["肝"]],
+  ["胰臟炎",["胰臟炎","胰"]],["脾臟破裂",["脾"]],
+  /* 不加空格拆詞：部位詞（body 標記＝單打部位時不強制白話模式，照正式名列出） */
+  ["皮膚",["皮膚"],"body"],["臉部",["臉"],"body"],["頭部",["頭"],"body"],
+  ["牙齒",["牙","齒"],"body"],["胸部",["胸"],"body"],["肺部",["肺"],"body"],
+  ["胃部",["胃"],"body"],["腸子",["腸"],"body"],["肝臟",["肝"],"body"],
+  ["腎臟",["腎"],"body"],["腳部",["腳","下肢"],"body"],
+  ["背部",["脊柱","背"],"body"],["腰部",["脊柱","腰"],"body"],["脊椎",["脊柱","脊"],"body"],
+  ["喉嚨",["喉"],"body"],["手掌",["手掌","手部","手、"],"body"],
+  ["臉",["臉"],"body"],["頭",["頭"],"body"],["眼",["眼"],"body"],["耳",["耳"],"body"],
+  ["鼻",["鼻"],"body"],["嘴",["口腔"],"body"],["口",["口腔"],"body"],["牙",["牙","齒"],"body"],
+  ["喉",["喉"],"body"],["胸",["胸"],"body"],["肺",["肺"],"body"],["心",["心臟","心"],"body"],
+  ["胃",["胃"],"body"],["腸",["腸"],"body"],["肝",["肝"],"body"],["膽",["膽"],"body"],
+  ["腎",["腎"],"body"],["手",["手、","手部","手掌","手指"],"body"],["指",["手指","指"],"body"],
+  ["腳",["腳","腳趾","下肢"],"body"],["趾",["腳趾","趾"],"body"],["膝",["膝"],"body"],
+  ["肩",["肩"],"body"],["背",["脊柱","背"],"body"],["腰",["脊柱","腰"],"body"],["脊",["脊柱","脊"],"body"],
+  /* 白話動作／俗稱 → 正式詞（AND 優先、OR 放寬，見 plainSearch） */
+  ["刺到異物",["異物移除","異物"]],["割傷縫合",["表淺撕裂傷","撕裂傷","裂傷","縫合","擴創"]],["割傷縫針",["表淺撕裂傷","撕裂傷","裂傷","縫合","擴創"]],
+  ["骨折拔釘",["拔除固定板螺絲鋼釘","鋼板及螺釘移除","植入物移除","拔除植入物","螺釘移除","鋼釘"]],
+  ["刺到",["異物移除","異物"]],["扎到",["異物移除","異物"]],["刺傷",["異物移除","異物","撕裂傷","裂傷"]],
+  ["木屑",["皮下異物移除","異物移除","異物"]],["玻璃刺到",["異物移除","異物"]],["玻璃扎到",["異物移除","異物"]],
+  ["玻璃碎片",["異物移除","異物"]],["魚刺",["口腔深部異物","異物移除","異物"]],["卡魚刺",["口腔深部異物","異物移除","異物"]],
+  ["進沙子",["異物移除","異物"]],["灰塵",["異物移除","異物"]],
+  ["割傷",["撕裂傷","裂傷","縫合","擴創"]],["割到",["撕裂傷","裂傷","縫合","擴創"]],
+  ["劃傷",["撕裂傷","裂傷","縫合","擴創"]],["擦傷",["表淺撕裂傷","撕裂傷","裂傷","擴創"]],
+  ["跌倒",["撕裂傷","裂傷","擴創","縫合","骨折"]],["縫針",["縫合","撕裂傷","裂傷"]],
+  ["破皮",["表淺撕裂傷","撕裂傷","裂傷","擴創"]],
+  ["燙傷",["燒傷","植皮","焦痂"]],["燒傷",["燒傷","植皮","焦痂"]],
+  ["拔鋼釘",["鋼釘","螺絲","螺釘","鋼板","植入物移除","拔除植入物","拔除"]],
+  ["拔釘",["鋼釘","螺絲","螺釘","鋼板","植入物移除","拔除植入物","拔除"]],
+  ["拔螺絲",["螺絲","螺釘","鋼板","植入物移除","拔除"]],
+  ["拆鋼板",["鋼板及螺釘移除","鋼板","螺釘","植入物移除"]],
+  ["鋼釘",["鋼釘","螺絲","螺釘","植入物移除","拔除"]],
+  ["骨釘",["鋼釘","螺絲","螺釘","植入物移除","拔除"]],
+  ["鋼板",["鋼板及螺釘移除","鋼板","螺釘","植入物移除"]],
+  ["化膿",["膿瘍","引流","化膿"]],["膿瘡",["膿瘍","引流"]],
+  ["指甲",["指甲"]],["拔除",["拔除","切除","移除","摘除"]],["拔掉",["拔除","切除","移除"]],
+  ["凍甲",["指甲"]],["嵌甲",["指甲"]],["甲溝炎",["指甲"]],["掀指甲",["指甲","裂傷"]],
+  ["雞眼",["雞眼","疣"]],["病毒疣",["疣","雞眼"]],["肉芽",["息肉","疣","雞眼"]],
+  ["脫位",["脫位","脫臼"]]
+];
+var PLAIN_MARKERS = ["膝蓋","盲腸","攝護腺","膿包","斷了","斷掉","拿掉","切掉","割掉","摘掉",
+  "換","長了","開刀","要","了","怎麼辦","醫生","脫腸","漏尿","痔瘡","耳膜","鼻中膈","肩膀",
+  "腳踝","下巴","眼睛","耳朵","鼻子","脖子","肚子","骨頭","推回原位","打碎","綁住","清乾淨",
+  "切一小塊","開一個口","堵住","塞住","破掉","發炎","腫起來","長腫瘤","長膿","膽結石",
+  "尿路結石","子宮肌瘤","乳癌","大腸癌","胃癌","肺癌","肝癌","甲狀腺結節","腕隧道","裝",
+  "縫起來","鬆開","撐開","打針","燒掉","電燒","扭傷","拉傷","聲帶","請問","理賠多少",
+  "疝氣","椎間盤","突出","半月板","刺到","割傷","燙傷","拔釘","拔鋼釘","縫針","破皮","木屑","魚刺","凍甲","雞眼","病毒疣","化膿"];
+var STOP_WORDS = ["醫生說","醫生","開刀","手術","治療","處理","怎麼辦","請問","想知道","有沒有",
+  "哪一項","哪個","什麼","項目","理賠","保險","給付","多少","需要","應該","可以","因為","所以",
+  "然後","現在","已經","還沒","準備","打算","預計","住院","出院","門診","急診","家人","爸爸",
+  "媽媽","先生","太太","小孩","孩子","老人家","長了","長出","要","了","的","長","去","做","行",
+  "把","被","和","跟","與","及","或","嗎","呢","啊","我","他","她","錢","進了","跑進","卡在","卡住","進"];
+var CURATED_WORDS = ["白內障","青光眼","半月板","椎間盤","扁桃腺","甲狀腺","前列腺","闌尾",
+  "膽囊","膽管","輸尿管","輸卵管","子宮頸","卵巢","乳房","睪丸","陰莖","陰道","肛門","直腸",
+  "結腸","小腸","十二指腸","食道","氣管","支氣管","肺葉","心臟","瓣膜","動脈","靜脈","淋巴結",
+  "膀胱","尿道","皮膚","肌肉","肌腱","韌帶","軟骨","關節","脊柱","神經","血管","角膜","水晶體",
+  "視網膜","玻璃體","眼瞼","淚腺","鼻竇","鼻中隔","鼓膜","乳突","口腔","下頜","上頜","顴骨",
+  "鎖骨","肋骨","股骨","髕骨","肱骨","尺骨","橈骨","腕骨","掌骨","指骨","髖骨","骨盆","顱骨",
+  "頭骨","子宮","腎上腺","副甲狀腺","腦下垂體","切除","摘除","移除","截除","根除","廓清","切開",
+  "引流","修補","修復","重建","移植","植入","置換","固定","縫合","矯正","整形","成形","分離",
+  "剝離","擴張","造口","造孔","吻合","繞道","探查","燒灼","抽吸","穿刺","結紮","關閉","封閉",
+  "放鬆","鬆解","擴創","復位","切片","注射","碎石","刮除","沖洗","雷射","顯微","內視鏡","關節鏡",
+  "腹腔鏡","胸腔鏡","膀胱鏡","食道鏡","胃鏡","腸鏡","支氣管鏡","喉鏡","鼻竇鏡","子宮鏡","陰道鏡",
+  "腫瘤","囊腫","結石","膿瘍","血腫","骨折","脫臼","脫位","斷裂","撕裂","狹窄","阻塞","栓塞",
+  "出血","破裂","變形","缺損","裂傷","燒傷","黏連","水腫","積水","疼痛","壞死","感染","潰瘍",
+  "息肉","疣","粉瘤","血管瘤","淋巴瘤","肌瘤","纖維瘤","疝氣","痔核","失禁","脫垂","廔管","異物",
+  "冷凍","透熱","超音波","檢查","造影","灌洗","閉合","減壓","回縮","釋放","抬起","鑿開","剪斷","突出"];
+var VOCAB = {};
+(function buildVocab(){
+  var df = {};
+  ITEMS.forEach(function(it){
+    var clean = it.nName.replace(/[，。、；：／/［］\[\]（）()0-9a-z\-—\s]/g, "");
+    var seen = {};
+    for (var len = 2; len <= 4; len++)
+      for (var i = 0; i + len <= clean.length; i++){
+        var w = clean.slice(i, i + len);
+        if (/^[及與之或併行]/.test(w) || /[及與之或併行]$/.test(w)) continue;
+        if (!seen[w]){ seen[w] = 1; df[w] = (df[w] || 0) + 1; }
+      }
+  });
+  Object.keys(df).forEach(function(w){ if (df[w] >= 2) VOCAB[w] = df[w]; });
+  CURATED_WORDS.forEach(function(w){
+    if (!VOCAB[w]) VOCAB[w] = ITEMS.filter(function(it){ return it.nName.indexOf(norm(w)) !== -1; }).length || 1;
+  });
+  delete VOCAB["各種"]; delete VOCAB["病變"]; delete VOCAB["各種病變"]; delete VOCAB["手術"];
+})();
+var SYN_SORTED = SYN.slice().sort(function(a, b){ return b[0].length - a[0].length; });
+var SINGLE_PARTS = "肺肝腎胃腸骨眼耳鼻喉舌唇臉頸肩肘腕髖膝踝趾指乳脾胰膽腦心";
+var TERM_WEIGHT = {};
+function termWeight(term){
+  if (TERM_WEIGHT[term]) return TERM_WEIGHT[term];
+  var df = 0, nt = norm(term);
+  ITEMS.forEach(function(it){ if (it.nName.indexOf(nt) !== -1) df++; });
+  return TERM_WEIGHT[term] = 1 + Math.log(1046 / Math.max(df, 1));
+}
+var BODY_TERMS = {};
+["膝關節","膝","肩","腳踝","踝","手腕","腕","下頜","眼","耳","鼻","口腔","頸","腹","肛門","骨",
+ "肌腱","韌帶","闌尾","前列腺","膽囊","膽管","鼻中隔","鼓膜","喉","子宮","半月板","脊柱","皮膚",
+ "肌肉","軟骨","關節","神經","血管","角膜","水晶體","視網膜","玻璃體","眼瞼","淚腺","鼻竇","乳突",
+ "上頜","顴骨","鎖骨","肋骨","股骨","髕骨","肱骨","尺骨","橈骨","腕骨","掌骨","指骨","髖骨","骨盆",
+ "顱骨","頭骨","腎上腺","副甲狀腺","腦下垂體","甲狀腺","扁桃腺","輸尿管","輸卵管","子宮頸","卵巢",
+ "乳房","睪丸","陰莖","陰道","直腸","結腸","小腸","十二指腸","食道","氣管","支氣管","肺葉","心臟",
+ "瓣膜","動脈","靜脈","淋巴結","膀胱","尿道","肺","肝","腎","胃","腸","舌","唇","臉","肘","髖","趾",
+ "指","乳","脾","胰","膽","腦","心","皮膚","臉","頭","胸","手、","手部","手掌","手指","腳","腳趾","下肢","背","腰","脊","口腔","牙","齒"].forEach(function(w){ BODY_TERMS[w] = 1; });
+function parseConcepts(query){
+  var q = norm(query).replace(/[\s，。、；：？！,.!?;:'"「」『』（）()［］\[\]]/g, "");
+  var holders = [];
+  SYN_SORTED.forEach(function(s){
+    if (q.indexOf(s[0]) !== -1){
+      var token = "\u0001" + holders.length + "\u0002";
+      holders.push([token, s[0]]);
+      q = q.split(s[0]).join(token);
+    }
+  });
+  STOP_WORDS.slice().sort(function(a, b){ return b.length - a.length; }).forEach(function(w){
+    q = q.split(w).join("");
+  });
+  holders.forEach(function(pair){ q = q.split(pair[0]).join(pair[1]); });
+  var concepts = [], seen = {};
+  function add(label, terms, syn){
+    var key = label + "|" + terms.join(",");
+    if (seen[key]) return;
+    seen[key] = 1;
+    concepts.push({label:label, terms:terms, syn:!!syn});
+  }
+  var i = 0;
+  while (i < q.length){
+    var hit = null;
+    for (var s = 0; s < SYN_SORTED.length; s++){
+      var trig = SYN_SORTED[s][0];
+      if (q.slice(i, i + trig.length) === trig){ hit = SYN_SORTED[s]; break; }
+    }
+    if (hit){ add(hit[0], hit[1], true); i += hit[0].length; continue; }
+    var matched = null;
+    for (var len = Math.min(4, q.length - i); len >= 2 && !matched; len--){
+      var w = q.slice(i, i + len);
+      if (CURATED_WORDS.indexOf(w) !== -1) matched = w;
+    }
+    for (var len2 = Math.min(4, q.length - i); len2 >= 2 && !matched; len2--){
+      var w2 = q.slice(i, i + len2);
+      if (VOCAB[w2]) matched = w2;
+    }
+    if (matched){ add(matched, [matched], false); i += matched.length; continue; }
+    if (SINGLE_PARTS.indexOf(q[i]) !== -1){ add(q[i], [q[i]], false); i++; continue; }
+    i++;
+  }
+  return concepts;
+}
+function isPlainQuery(query){
+  var q = String(query || "").trim();
+  if (!q) return false;
+  var nq = norm(q);
+  for (var i = 0; i < PLAIN_MARKERS.length; i++)
+    if (nq.indexOf(PLAIN_MARKERS[i]) !== -1) return true;
+  for (var s = 0; s < SYN.length; s++)
+    if (SYN[s][2] !== "body" && SYN[s][0].length >= 2 && nq.indexOf(norm(SYN[s][0])) !== -1) return true;
+  if (!/\s/.test(q)){
+    var concepts = parseConcepts(q);
+    var covered = concepts.reduce(function(s, c){ return s + c.label.length; }, 0);
+    if (concepts.length >= 2 && covered >= q.length - 1) return true;
+    if (q.length >= 7 && concepts.length >= 3) return true;
+  }
+  return false;
+}
+var EXTRA_COND = ["腫瘤","癌","惡性","囊腫","膿瘍","結石","骨折","脫臼","異物","血腫","息肉",
+  "潰瘍","感染","破裂","斷裂","狹窄","阻塞","栓塞","廔管","疝氣","失禁","脫垂","變形","缺損",
+  "裂傷","燒傷","黏連","水腫","積水","疼痛","壞死"];
+function plainSearch(query){
+  var concepts = parseConcepts(query);
+  if (!concepts.length) return {concepts:concepts, list:[]};
+  var threshold = concepts.length <= 2 ? 1 : Math.ceil(concepts.length / 2);
+  var scored = [];
+  ITEMS.forEach(function(it){
+    if (state.cat !== "ALL" && it.cat !== state.cat) return;
+    var matched = [], score = 0;
+    concepts.forEach(function(c){
+      var hits = c.terms.filter(function(t){ return it.nName.indexOf(norm(t)) !== -1; });
+      if (!hits.length) return;
+      var best = hits[0], bestW = -1;
+      hits.forEach(function(t){
+        /* 擴充詞越前面越優先：正式名／最貼近的詞排前面，大範圍詞排後面 */
+        var w = termWeight(t) + (c.terms.length - c.terms.indexOf(t)) * 2.2;
+        if (w > bestW){ bestW = w; best = t; }
+      });
+      var w2 = bestW * (c.syn ? 1.15 : 1);
+      if (c.terms.some(function(t){ return BODY_TERMS[t]; })) w2 *= 1.45;
+      if (concepts.length > 1 && ["膝","脊柱","肛門","子宮","肩","耳","眼","鼻","頸","腹","骨","腸","胃","肝","腎","肺","心","腦","膽","乳","舌","唇","臉","肘","腕","踝","髖","趾","指","脾","胰","喉"].indexOf(best) !== -1 && best !== c.label && c.label.length >= 3) w2 *= 0.45;
+      score += w2 + (hits.some(function(t){ return BODY_TERMS[t]; }) ? 0.8 * (hits.length - 1) : 0);
+      if (it.nName.indexOf(norm(best)) === 0) score += 1.5;
+      if (it.name.indexOf("副" + best) !== -1 && c.label.indexOf("副") === -1) score -= 1.5;
+      matched.push({label:c.label, term:best});
+    });
+    if (!matched.length) return;
+    var penalty = 0;
+    EXTRA_COND.forEach(function(w){
+      if (it.name.indexOf(w) === -1) return;
+      var queried = concepts.some(function(c){
+        return c.label.indexOf(w) !== -1 || c.terms.some(function(t){ return t.indexOf(w) !== -1; });
+      });
+      if (!queried) penalty += 1.2;
+    });
+    score -= Math.min(penalty, 3.6);
+    var qLabels = concepts.map(function(c){ return c.label; }).join("");
+    if (/拔|拆/.test(qLabels) && /內固定|固定術/.test(it.name) && !/移除|拔除/.test(it.name)) score -= 8;
+    if (it.name.indexOf("子宮闊韌帶") !== -1 && qLabels.indexOf("子宮") === -1) score -= 8;
+    score -= it.name.length * 0.015;
+    scored.push({it:it, matched:matched, score:score});
+  });
+  scored.sort(function(a, b){
+    /* 同時符合越多拆詞概念（AND）越前面；都沒有同時符合時自然放寬成 OR 參考項 */
+    return b.matched.length - a.matched.length || b.score - a.score ||
+      a.it.name.length - b.it.name.length || (a.it.id < b.it.id ? -1 : 1);
+  });
+  var topScore = scored.reduce(function(m, x){ return Math.max(m, x.score); }, 0);
+  var list = scored.filter(function(x){
+    return x.matched.length >= threshold && x.score >= topScore * (concepts.length === 1 ? 0.45 : 0.55);
+  });
+  if (!list.length) list = scored;
+  return {concepts:concepts, list:list.slice(0, 60)};
+}
+/* ---------- 同音字模糊搜尋（第三層：字面 > 白話 > 同音） ---------- */
+/* 已知詞：白話觸發詞（同音修正後再展開正式詞，如忙腸→盲腸→闌尾）
+   與正式醫療詞（同音修正後直接找名稱，如任帶→韌帶） */
+var KNOWN_TERMS = {};
+SYN.forEach(function(s){
+  if (s[0].length >= 2 && !KNOWN_TERMS[s[0]]) KNOWN_TERMS[s[0]] = {targets:s[1]};
+});
+CURATED_WORDS.forEach(function(w){
+  if (w.length >= 2 && !KNOWN_TERMS[w]) KNOWN_TERMS[w] = {targets:null};
+});
+SYN.forEach(function(s){
+  s[1].forEach(function(t){
+    if (t.length >= 2 && t.length <= 6 && !KNOWN_TERMS[t]) KNOWN_TERMS[t] = {targets:null};
+  });
+});
+function codeKeys(codes){
+  var keys = [""];
+  for (var i = 0; i < codes.length; i++){
+    if (!codes[i]) return [];
+    var next = [];
+    codes[i].forEach(function(c){
+      keys.forEach(function(k){ next.push(k ? k + "-" + c : c); });
+    });
+    keys = next.slice(0, 128);
+  }
+  return keys;
+}
+var TERM_BY_CODE = {};
+Object.keys(KNOWN_TERMS).forEach(function(term){
+  codeKeys(textCodes(norm(term))).forEach(function(k){
+    (TERM_BY_CODE[k] = TERM_BY_CODE[k] || []).push(term);
+  });
+});
+function homophoneSearch(query){
+  var seqs = String(query || "").split(/[\s，。、；：？！,.!?;:'"「」『』（）()［］\[\]／/]+/).filter(Boolean);
+  var best = {};
+  function offer(it, score, label, term){
+    if (state.cat !== "ALL" && it.cat !== state.cat) return;
+    var cur = best[it.id];
+    if (!cur || score > cur.score) best[it.id] = {it:it, score:score, label:label, term:term};
+  }
+  seqs.forEach(function(seq){
+    var nseq = norm(seq);
+    if (nseq.length < 2) return; /* 單字查詢不啟動同音層，避免爆量 */
+    var seqCodes = textCodes(nseq);
+    /* 1) 已知詞同音修正：2～6 字視窗比對白話觸發詞／正式詞，
+          修正後展開（忙腸→盲腸→闌尾、至瘡→痔瘡→痔核／肛門、善氣→疝氣） */
+    var coveredSpans = [];
+    for (var len = Math.min(6, nseq.length); len >= 2; len--){
+      for (var start = 0; start + len <= nseq.length; start++){
+        var win = nseq.slice(start, start + len);
+        if (KNOWN_TERMS[win]) continue; /* 視窗本身是已知詞＝精準輸入，不猜同音 */
+        /* 已被較長的同音修正涵蓋的子視窗不再猜，避免雜訊（如人工關結只展開人工關節） */
+        if (coveredSpans.some(function(sp){ return start >= sp[0] && start + len <= sp[1]; })) continue;
+        var winCodes = seqCodes.slice(start, start + len);
+        if (winCodes.some(function(c){ return !c; })) continue;
+        var terms = [], seenT = {};
+        codeKeys(winCodes).forEach(function(k){
+          (TERM_BY_CODE[k] || []).forEach(function(t){
+            if (t.length === len && norm(t) !== win && !seenT[t]){ seenT[t] = 1; terms.push(t); }
+          });
+        });
+        if (terms.length) coveredSpans.push([start, start + len]);
+        terms.forEach(function(term){
+          var info = KNOWN_TERMS[term];
+          var origWin = seq.slice(start, start + len);
+          if (info.targets){
+            info.targets.forEach(function(target, ti){
+              if (norm(target) === win) return;
+              var nt = norm(target);
+              ITEMS.forEach(function(it){
+                if (it.nName.indexOf(nt) === -1) return;
+                offer(it, 100 + len * 10 + (info.targets.length - ti) * 6 +
+                  termWeight(target) * 2 - it.name.length * 0.1,
+                  origWin + "→" + term + (target === term ? "" : "→" + target), target);
+              });
+            });
+          } else {
+            var nterm = norm(term);
+            ITEMS.forEach(function(it){
+              if (it.nName.indexOf(nterm) === -1) return;
+              offer(it, 90 + len * 10 + termWeight(term) * 2 - it.name.length * 0.1,
+                origWin + "→" + term, term);
+            });
+          }
+        });
+      }
+    }
+    /* 2) 整串直接同音比對手術名稱（至少 2 字連續吻合；
+          字面完全相同的命中不算同音，那是第一層） */
+    var seqLiteral = !!KNOWN_TERMS[nseq] || ITEMS.some(function(it){
+      return it.nName.indexOf(nseq) !== -1;
+    });
+    if (!seqLiteral && nseq.length <= 8 && !seqCodes.some(function(c){ return !c; })){
+      ITEMS.forEach(function(it){
+        for (var p = 0; p + nseq.length <= it.nName.length; p++){
+          var ok = true, literal = true;
+          for (var j = 0; j < nseq.length; j++){
+            var ic = it.nameCodes[p + j];
+            if (!ic || !seqCodes[j].some(function(c){ return ic.indexOf(c) !== -1; })){ ok = false; break; }
+            if (it.nName[p + j] !== nseq[j]) literal = false;
+          }
+          if (!ok || literal) continue;
+          var matched = it.name.slice(p, p + nseq.length);
+          var known = KNOWN_TERMS[matched] || KNOWN_TERMS[norm(matched)];
+          offer(it, 70 + nseq.length * 10 + (known ? 30 : 0) - it.name.length * 0.1,
+            seq + "→" + matched, matched);
+        }
+      });
+    }
+  });
+  var list = Object.keys(best).map(function(id){ return best[id]; });
+  list.sort(function(a, b){
+    return b.score - a.score || a.it.name.length - b.it.name.length ||
+      (a.it.id < b.it.id ? -1 : 1);
+  });
+  return list.slice(0, 60);
+}
+function diffTerms(name){
+  var terms = [], seen = {};
+  function push(t){ if (t && !seen[t]){ seen[t] = 1; terms.push(t); } }
+  var m, re = /[［\[]([^］\]]+)[］\]]|\(([^)]+)\)|（([^）]+)）/g;
+  while ((m = re.exec(name))) push(m[1] || m[2] || m[3]);
+  ["單一","雙側","單側","多發","多處","多個","簡單","複雜","廣泛","深層","表淺","淺層","完全",
+   "不完全","部分","開放性","閉鎖性","顯微","雷射","內視鏡","一指","多指","全層","局部","節段",
+   "切除","摘除","移除","截除","修補","修復","重建","移植","植入","置換","固定","縫合","矯正",
+   "整形","成形","分離","剝離","擴張","造口","造孔","吻合","繞道","探查","引流","切開","結紮",
+   "刮除","擴創","復位","檢查","治療","手術","切片","注射","碎石","根除","廓清","燒灼","抽吸",
+   "穿刺","關閉","封閉","放鬆","鬆解"].forEach(function(w){
+    if (name.indexOf(w) !== -1) push(w);
+  });
+  return terms;
+}
+function highlight2(name, matchedTerms, diffs){
+  var nName = norm(name), ranges = [];
+  function collect(terms, type){
+    terms.forEach(function(t){
+      var nt = norm(t), idx = 0;
+      while (true){
+        var p = nName.indexOf(nt, idx);
+        if (p === -1) break;
+        ranges.push([p, p + nt.length, type]);
+        idx = p + Math.max(1, nt.length);
+      }
+    });
+  }
+  collect(matchedTerms, 1);
+  collect(diffs, 2);
+  if (!ranges.length) return esc(name);
+  ranges.sort(function(a, b){ return a[0] - b[0] || a[2] - b[2] || b[1] - a[1]; });
+  var picked = [], end = -1;
+  ranges.forEach(function(r){
+    if (r[0] >= end){ picked.push(r); end = r[1]; }
+  });
+  var out = "", pos = 0;
+  picked.forEach(function(r){
+    out += esc(name.slice(pos, r[0]));
+    out += r[2] === 1
+      ? "<mark>" + esc(name.slice(r[0], r[1])) + "</mark>"
+      : '<span class="diff">' + esc(name.slice(r[0], r[1])) + "</span>";
+    pos = r[1];
+  });
+  return out + esc(name.slice(pos));
+}
+function tokens(){
+  return state.query.trim().split(/\s+/).filter(Boolean).map(norm);
+}
+function filtered(){
+  var toks = tokens();
+  return ITEMS.filter(function(it){
+    if (state.cat !== "ALL" && it.cat !== state.cat) return false;
+    for (var i = 0; i < toks.length; i++)
+      if (it.searchText.indexOf(toks[i]) === -1) return false;
+    return true;
+  });
+}
+function highlight(name, toks){
+  if (!toks.length) return esc(name);
+  var nName = norm(name), ranges = [];
+  toks.forEach(function(t){
+    var idx = 0;
+    while (true){
+      var p = nName.indexOf(t, idx);
+      if (p === -1) break;
+      ranges.push([p, p + t.length]);
+      idx = p + Math.max(1, t.length);
+    }
+  });
+  if (!ranges.length) return esc(name);
+  ranges.sort(function(a,b){ return a[0] - b[0]; });
+  var merged = [ranges[0]];
+  for (var i = 1; i < ranges.length; i++){
+    var last = merged[merged.length - 1];
+    if (ranges[i][0] <= last[1]) last[1] = Math.max(last[1], ranges[i][1]);
+    else merged.push(ranges[i]);
+  }
+  var out = "", pos = 0;
+  merged.forEach(function(r){
+    out += esc(name.slice(pos, r[0])) + "<mark>" + esc(name.slice(r[0], r[1])) + "</mark>";
+    pos = r[1];
+  });
+  return out + esc(name.slice(pos));
+}
+var QUICK = ["割傷縫合","刺到異物","骨折拔釘","燙傷","大腸息肉","痔瘡","盲腸炎","白內障","粉瘤","結石"];
+function renderQuickCapsules(){
+  $("quickCapsules").innerHTML = QUICK.map(function(q){
+    return '<button type="button" class="cap quick-cap' + (state.query.trim() === q ? " on" : "") +
+      '" data-quick="' + esc(q) + '">' + esc(q) + "</button>";
+  }).join("");
+}
+function renderCapsules(){
+  renderQuickCapsules();
+  $("capsules").innerHTML = CATS.map(function(c){
+    return '<button type="button" class="cap' + (state.cat === c[0] ? " on" : "") +
+      '" data-cat="' + c[0] + '">' + esc(c[1]) + "</button>";
+  }).join("");
+}
+function resultRow(it, nameHtml, matchHtml, homo){
+  var added = !!findSel(it.id);
+  return '<div class="row">' +
+    '<div class="row-main">' +
+      '<div class="row-tags"><span class="cat-tag">' + esc(it.category) + "</span>" +
+      '<span class="lv lv' + it.level + '">' + it.level + " 級</span>" +
+      (homo ? '<span class="homo-tag">同音</span>' : "") + "</div>" +
+      '<div class="row-name">' + nameHtml + "</div>" +
+      '<div class="row-plain">白話：' + esc(it.plain) + "</div>" +
+      (matchHtml || "") +
+      (DUP_NAMES[it.name] ? '<div class="dup-note">※ 附表原列多個等級，依手術複雜度審核</div>' : "") +
+      superficialNote(it.name, it.level) +
+      (it.cat === "N" ? '<div class="n-note">※ 內視鏡為列舉項目，未載明於表內者不予理賠</div>' : "") +
+    "</div>" +
+    '<div class="row-side">' +
+      '<span class="row-amt">NT$ ' + fmt(itemAmount(it.level)) + "</span>" +
+      '<span class="row-sub">手術醫療金</span>' +
+      '<button type="button" class="add-btn' + (added ? " added" : "") + '" data-add="' + it.id + '"' +
+        ' aria-pressed="' + (added ? "true" : "false") + '"' +
+        ' title="' + (added ? "點按取消加入" : "加入試算清單") + '"' +
+        ' aria-label="' + (added ? "已加入，點按取消：" : "加入：") + esc(it.name) + '">' +
+        (added ? '✓ 已加入<span class="cancel-hint">✕取消</span>' : "＋ 加入") + "</button>" +
+    "</div></div>";
+}
+function renderResults(){
+  var q = state.query.trim();
+  var plainMode = !!q && isPlainQuery(q);
+  var toks = tokens();
+  var entries = [], seen = {};
+  function pushEntry(entry){
+    if (seen[entry.it.id]) return; /* 同一項目只出現一次，取最高層 */
+    seen[entry.it.id] = 1;
+    entries.push(entry);
+  }
+  /* 第一層：字面直接命中 */
+  var layer1 = filtered();
+  layer1.forEach(function(it){ pushEntry({it:it, layer:1}); });
+  /* 第二層：白話詞／部位拆詞／通用動詞互通命中 */
+  var plainRes = null, plainMatched = {};
+  if (plainMode){
+    plainRes = plainSearch(q);
+    plainRes.list.forEach(function(x){
+      plainMatched[x.it.id] = x.matched;
+      pushEntry({it:x.it, layer:2, matched:x.matched});
+    });
+  }
+  /* 第三層：同音碼命中（至少 2 字，單字不啟動），排在所有精準結果之後 */
+  var homoCount = 0;
+  if (q){
+    homophoneSearch(q).forEach(function(x){
+      var before = entries.length;
+      pushEntry({it:x.it, layer:3, label:x.label, term:x.term});
+      if (entries.length > before) homoCount++;
+    });
+  }
+  var show = entries.slice(0, state.limit);
+  var meta = "";
+  if (entries.length){
+    if (plainMode){
+      meta = "白話搜尋：找到 <b>" + fmt(entries.length) + "</b> 項可能項目" +
+        (plainRes && plainRes.concepts.length > 1 ? "，同時符合的排前面" : "，依吻合程度排序") +
+        (homoCount ? "，精準結果後面附同音猜測（標「同音」）" : "") +
+        "，請看「吻合」標籤自己確認";
+    } else if (homoCount && layer1.length){
+      meta = "找到 <b>" + fmt(entries.length) + "</b> 項（精準 " + fmt(layer1.length) +
+        " 項，同音猜測 " + fmt(homoCount) + " 項排在後面、標「同音」）";
+    } else if (homoCount){
+      meta = "字面找不到，依同音找到 <b>" + fmt(entries.length) +
+        "</b> 項可能項目（標「同音」），請自己確認再加入";
+    } else {
+      meta = "找到 <b>" + fmt(entries.length) + "</b> 項";
+    }
+    if (entries.length > show.length) meta += "，先顯示前 " + show.length + " 項";
+  }
+  $("resultMeta").innerHTML = meta;
+  if (!entries.length){
+    $("results").innerHTML = plainMode
+      ? '<div class="empty">找不到可能項目，換個說法試試（部位＋問題＋要做什麼），<br>或用下方「手動比照等級試算」估算。</div>'
+      : '<div class="empty">找不到符合的手術，換個關鍵字或打白話試試，<br>或用下方「手動比照等級試算」估算。</div>';
+  } else {
+    $("results").innerHTML = show.map(function(e){
+      if (e.layer === 3){
+        return resultRow(e.it, highlight(e.it.name, [norm(e.term)]),
+          '<div><span class="match-tag homo">吻合：' + esc(e.label) + "</span></div>", true);
+      }
+      var matched = e.matched || plainMatched[e.it.id];
+      if (matched){
+        var labels = [], seenL = {};
+        matched.forEach(function(m){
+          var lab = m.label === m.term ? m.label : m.label + "→" + m.term;
+          if (!seenL[lab]){ seenL[lab] = 1; labels.push(lab); }
+        });
+        var matchHtml = '<div><span class="match-tag">吻合：' + esc(labels.join("、")) + "</span></div>";
+        var matchedTerms = matched.map(function(m){ return m.term; });
+        return resultRow(e.it, highlight2(e.it.name, matchedTerms, diffTerms(e.it.name)), matchHtml);
+      }
+      return resultRow(e.it, highlight(e.it.name, toks), "");
+    }).join("");
+  }
+  var more = $("moreBtn");
+  if (entries.length > show.length){
+    more.style.display = "block";
+    more.textContent = "顯示更多（還有 " + fmt(entries.length - show.length) + " 項）";
+  } else {
+    more.style.display = "none";
+  }
+}
+
+/* ---------- 已選清單 ---------- */
+var clearAllArmed = false, clearAllTimer = null;
+function disarmClearAll(){
+  clearAllArmed = false;
+  if (clearAllTimer){ clearTimeout(clearAllTimer); clearAllTimer = null; }
+  var b = $("clearAllBtn");
+  if (b){
+    b.textContent = "全部清除";
+    b.classList.remove("danger-armed");
+    b.setAttribute("aria-label", "全部清除，只清除目前這份存檔的已選手術，保留險種與投保單位數");
+  }
+}
+function renderSelected(){
+  var clearAllBtn = $("clearAllBtn");
+  if (clearAllBtn) clearAllBtn.style.display = state.selected.length ? "" : "none";
+  if (!state.selected.length) disarmClearAll();
+  $("multiNote").classList.toggle("show", state.selected.length > 1);
+  var box = $("selectedRows");
+  if (state.selected.length === 0){
+    box.innerHTML = '<div class="empty">尚未加入手術，從上方搜尋加入。</div>';
+    return;
+  }
+  box.innerHTML = state.selected.map(function(it){
+    var sub = itemAmount(it.level) * it.qty;
+    return '<div class="row">' +
+      '<div class="row-main">' +
+        '<div class="row-tags">' +
+          (it.manual
+            ? '<span class="manual-tag">比照相當等級</span>'
+            : '<span class="cat-tag">' + esc(it.category) + "</span>") +
+          '<span class="lv lv' + it.level + '">' + it.level + " 級</span></div>" +
+        '<div class="row-name">' + esc(it.name) + "</div>" +
+        (it.plain ? '<div class="row-plain">白話：' + esc(it.plain) + "</div>" : "") +
+        '<div class="row-sub">手術醫療金 ' + fmt(UNIT[it.level]) + " 元 × " + fmt(state.units) + " 單位 ＝ NT$ " +
+          fmt(itemAmount(it.level)) + (it.qty > 1 ? "，共 " + it.qty + " 次" : "") + "</div>" +
+        (it.manual ? '<div class="warn-note">※ 比照相當等級，實務多參考健保手術點數判定</div>' : "") +
+        superficialNote(it.name, it.level) +
+        (it.cat === "N" ? '<div class="n-note">※ 內視鏡為列舉項目，未載明於表內者不予理賠</div>' : "") +
+      "</div>" +
+      '<div class="row-side">' +
+        '<span class="row-amt">NT$ ' + fmt(sub) + "</span>" +
+        '<span style="display:inline-flex;align-items:center;gap:2px">' +
+          '<span class="qty">' +
+            '<button type="button" data-qty="-1" data-key="' + it.key + '" aria-label="減少次數"' +
+              (it.qty <= 1 ? " disabled" : "") + ">−</button>" +
+            '<span class="qnum">' + it.qty + "</span>" +
+            '<button type="button" data-qty="1" data-key="' + it.key + '" aria-label="增加次數">＋</button>' +
+          "</span>" +
+          '<button type="button" class="remove-btn" data-remove="' + it.key + '" aria-label="移除此項">✕</button>' +
+        "</span>" +
+      "</div></div>";
+  }).join("");
+}
+function refresh(){ renderTotal(); renderResults(); renderSelected(); saveProfiles(); renderProfileSelect(); }
+
+function addItem(it){
+  if (findSel(it.id)){
+    /* 已加入再點一次：整項移除（次數大於 1 也整項取消） */
+    state.selected = state.selected.filter(function(sel){ return sel.key !== it.id; });
+    refresh();
+    toast("已取消加入：" + it.name);
+    return;
+  }
+  state.selected.push({key:it.id, id:it.id, name:it.name, cat:it.cat,
+    category:it.category, level:it.level, qty:1, manual:false, plain:it.plain});
+  refresh();
+  toast("已加入：" + it.name);
+}
+
+/* ---------- 複製明細 ---------- */
+function copyText(){
+  var lines = ["外科手術理賠試算",
+    "存檔：" + (currentProfile() ? currentProfile().name : ""),
+    "保單型別：" + planLabel(),
+    "投保單位：" + fmt(state.units) + " 單位", ""];
+  state.selected.forEach(function(it, i){
+    var tag = it.manual ? "比照相當等級" : it.category;
+    lines.push((i + 1) + ". " + it.name + "（" + tag + "・" + it.level + "級）");
+    lines.push("   手術醫療金 " + fmt(UNIT[it.level]) + "元 × " + fmt(state.units) + "單位" +
+      (it.qty > 1 ? " × " + it.qty + "次" : "") +
+      " ＝ NT$ " + fmt(itemAmount(it.level) * it.qty));
+    if (it.manual) lines.push("   ※ 比照相當等級，實務多參考健保手術點數判定");
+    if (it.cat === "N") lines.push("   ※ 內視鏡為列舉項目，未載明於表內者不予理賠");
+  });
+  lines.push("", "手術醫療金小計：NT$ " + fmt(medicalAmount()));
+  if (state.plan === "life")
+    lines.push("手術療養金（50%）：NT$ " + fmt(careAmount()));
+  lines.push("預估理賠總額：NT$ " + fmt(totalAmount()) +
+      (state.plan === "life" ? "（終身 PSI / NPSI）" : "（定期 TSI，無療養金）"),
+    "本試算僅依安泰 PSI / NPSI / TSI 附表等級估算，實際理賠仍以保單條款、除外責任及保險公司審核為準。");
+  return lines.join("\n");
+}
+function doCopy(){
+  if (state.selected.length === 0){ toast("請先加入手術再複製明細"); return; }
+  var text = copyText();
+  function done(){ toast("明細已複製，可貼到 LINE"); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("複製失敗，請長按選取明細"); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+
+/* ---------- 手動比照 ---------- */
+function renderLvGrid(){
+  $("lvGrid").innerHTML = [1,2,3,4,5,6,7,8].map(function(lv){
+    return '<button type="button" class="lv-pick' + (state.manualLevel === lv ? " on" : "") +
+      '" data-lv="' + lv + '">' + lv + " 級<small>" + fmt(UNIT[lv]) + " 元</small></button>";
+  }).join("");
+  syncManualAdd();
+}
+function syncManualAdd(){
+  $("manualAdd").disabled = !($("manualName").value.trim() && state.manualLevel);
+}
+
+/* ---------- 事件 ---------- */
+$("quickCapsules").addEventListener("click", function(e){
+  var b = e.target.closest("[data-quick]");
+  if (!b) return;
+  var q = b.getAttribute("data-quick");
+  $("searchInput").value = q;
+  state.query = q;
+  state.cat = "ALL";
+  state.limit = PAGE;
+  $("searchClear").classList.add("show");
+  renderCapsules(); renderResults();
+});
+$("capsules").addEventListener("click", function(e){
+  var b = e.target.closest("[data-cat]");
+  if (!b) return;
+  state.cat = b.getAttribute("data-cat");
+  state.limit = PAGE;
+  renderCapsules(); renderResults();
+});
+$("searchInput").addEventListener("input", function(){
+  state.query = this.value;
+  state.limit = PAGE;
+  $("searchClear").classList.toggle("show", !!this.value);
+  renderQuickCapsules();
+  renderResults();
+});
+$("searchClear").addEventListener("click", function(){
+  $("searchInput").value = "";
+  state.query = ""; state.limit = PAGE;
+  this.classList.remove("show");
+  renderQuickCapsules();
+  renderResults();
+  $("searchInput").focus();
+});
+$("moreBtn").addEventListener("click", function(){
+  state.limit += PAGE;
+  renderResults();
+});
+$("results").addEventListener("click", function(e){
+  var b = e.target.closest("[data-add]");
+  if (!b) return;
+  var id = b.getAttribute("data-add");
+  for (var i = 0; i < ITEMS.length; i++)
+    if (ITEMS[i].id === id){ addItem(ITEMS[i]); break; }
+});
+$("selectedRows").addEventListener("click", function(e){
+  var q = e.target.closest("[data-qty]");
+  if (q && !q.disabled){
+    var it = findSel(q.getAttribute("data-key"));
+    if (it){
+      it.qty = Math.max(1, Math.min(99, it.qty + parseInt(q.getAttribute("data-qty"), 10)));
+      refresh();
+    }
+    return;
+  }
+  var r = e.target.closest("[data-remove]");
+  if (r){
+    var key = r.getAttribute("data-remove");
+    state.selected = state.selected.filter(function(it){ return it.key !== key; });
+    refresh();
+    toast("已移除");
+  }
+});
+$("clearAllBtn").addEventListener("click", function(){
+  if (!state.selected.length) return;
+  if (!clearAllArmed){
+    clearAllArmed = true;
+    this.textContent = "確定全部清除？";
+    this.classList.add("danger-armed");
+    this.setAttribute("aria-label", "確定全部清除？只清除目前這份存檔的已選手術，保留險種與投保單位數");
+    clearAllTimer = setTimeout(disarmClearAll, 3000);
+    return;
+  }
+  disarmClearAll();
+  /* 只清目前這份存檔的已選手術（含手動比照），保留名稱、險種與投保單位數 */
+  state.selected = [];
+  refresh();
+  toast("已全部清除已選手術，險種與單位不變");
+});
+$("unitsMinus").addEventListener("click", function(){ setUnits(state.units - 1); });
+$("unitsPlus").addEventListener("click", function(){ setUnits(state.units + 1); });
+$("unitsInput").addEventListener("input", function(){
+  var v = parseFloat(this.value);
+  if (!isNaN(v)){
+    setUnits(v, false);
+    if (this.value.indexOf(".") !== -1) this.value = String(state.units);
+  }
+});
+$("unitsInput").addEventListener("blur", function(){ setUnits(parseFloat(this.value)); });
+$("planSeg").addEventListener("click", function(e){
+  var b = e.target.closest("[data-plan]");
+  if (!b) return;
+  state.plan = b.getAttribute("data-plan");
+  renderTotal(); renderResults(); renderSelected();
+  saveProfiles(); renderProfileSelect();
+});
+$("copyBtn").addEventListener("click", doCopy);
+
+var clearArmed = false, clearTimer = null;
+$("clearBtn").addEventListener("click", function(){
+  if (!clearArmed){
+    clearArmed = true;
+    this.textContent = "確定清空此份存檔？";
+    this.classList.add("danger-armed");
+    document.querySelector("header").classList.add("clear-armed");
+    clearTimer = setTimeout(function(){ disarmClear(); }, 3000);
+    return;
+  }
+  clearTimeout(clearTimer);
+  disarmClear();
+  state.selected = []; state.cat = "ALL"; state.query = ""; state.limit = PAGE;
+  state.plan = "life";
+  state.manualLevel = null;
+  $("searchInput").value = "";
+  $("searchClear").classList.remove("show");
+  $("manualName").value = "";
+  renderCapsules(); renderLvGrid();
+  setUnits(1);
+  toast("已清空「" + (currentProfile() ? currentProfile().name : "") + "」，其他存檔不變");
+});
+function disarmClear(){
+  clearArmed = false;
+  var b = $("clearBtn");
+  b.textContent = "🗑️ 清空";
+  b.classList.remove("danger-armed");
+  document.querySelector("header").classList.remove("clear-armed");
+}
+
+$("manualToggle").addEventListener("click", function(){
+  var f = $("manualForm");
+  f.classList.toggle("show");
+  if (f.classList.contains("show")) $("manualName").focus();
+});
+$("manualName").addEventListener("input", syncManualAdd);
+$("manualName").addEventListener("keydown", function(e){
+  if (e.key === "Enter" && !$("manualAdd").disabled) $("manualAdd").click();
+});
+$("lvGrid").addEventListener("click", function(e){
+  var b = e.target.closest("[data-lv]");
+  if (!b) return;
+  state.manualLevel = parseInt(b.getAttribute("data-lv"), 10);
+  renderLvGrid();
+});
+$("manualAdd").addEventListener("click", function(){
+  var name = $("manualName").value.trim();
+  if (!name || !state.manualLevel) return;
+  state.manualSeq++;
+  state.selected.push({key:"manual-" + state.manualSeq, id:null, name:name, cat:null,
+    category:"比照相當等級", level:state.manualLevel, qty:1, manual:true});
+  $("manualName").value = "";
+  state.manualLevel = null;
+  renderLvGrid();
+  refresh();
+  toast("已加入比照試算：" + name);
+});
+
+/* ---------- 對話框 ---------- */
+function openModal(){
+  $("modalUnitsHead").textContent = "目前 " + fmt(state.units) + " 單位金額";
+  $("modalTable").innerHTML = [1,2,3,4,5,6,7,8].map(function(lv){
+    return "<tr><td><span class='lv lv" + lv + "'>" + lv + " 級</span></td><td>NT$ " +
+      fmt(UNIT[lv]) + "</td><td>NT$ " + fmt(itemAmount(lv)) + "</td></tr>";
+  }).join("");
+  $("modalBg").classList.add("show");
+}
+function closeModal(){ $("modalBg").classList.remove("show"); }
+$("infoBtn").addEventListener("click", openModal);
+$("modalClose").addEventListener("click", closeModal);
+$("modalBg").addEventListener("click", function(e){ if (e.target === this) closeModal(); });
+function closeSearchModal(){
+  $("searchModalBg").classList.remove("show");
+  $("searchHelpBtn").focus();
+}
+$("searchHelpBtn").addEventListener("click", function(){
+  $("searchModalBg").classList.add("show");
+  $("searchModalClose").focus();
+});
+$("searchModalClose").addEventListener("click", closeSearchModal);
+$("searchModalBg").addEventListener("click", function(e){ if (e.target === this) closeSearchModal(); });
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Escape") return;
+  if ($("searchModalBg").classList.contains("show")) closeSearchModal();
+  else closeModal();
+});
+
+/* ---------- 存檔列事件 ---------- */
+$("profileSelect").addEventListener("change", function(){
+  saveProfiles(); /* 先存回舊的這份 */
+  var id = this.value;
+  for (var i = 0; i < profiles.length; i++)
+    if (profiles[i].id === id){
+      applyProfile(profiles[i]);
+      saveProfiles(); /* 記住上次用的這份 */
+      toast("已切換存檔：" + profiles[i].name);
+      break;
+    }
+});
+$("profileAdd").addEventListener("click", function(){
+  saveProfiles();
+  var p = defaultProfile(nextProfileName());
+  profiles.push(p);
+  applyProfile(p);
+  saveProfiles();
+  toast("已新增存檔：" + p.name + "（可按「改名」改成家人名字）");
+});
+function setRenameMode(on){
+  $("profileSelect").style.display = on ? "none" : "";
+  $("profileAdd").style.display = on ? "none" : "";
+  $("profileRename").style.display = on ? "none" : "";
+  $("profileDelete").style.display = on ? "none" : "";
+  $("profileNameInput").style.display = on ? "" : "none";
+  $("profileRenameOk").style.display = on ? "" : "none";
+  $("profileRenameCancel").style.display = on ? "" : "none";
+  if (on){
+    var inp = $("profileNameInput");
+    inp.value = currentProfile() ? currentProfile().name : "";
+    inp.focus(); inp.select();
+  }
+}
+$("profileRename").addEventListener("click", function(){ setRenameMode(true); });
+$("profileRenameCancel").addEventListener("click", function(){ setRenameMode(false); });
+function confirmRename(){
+  var name = $("profileNameInput").value.trim().slice(0, 20);
+  if (!name){ toast("存檔名稱不能空白"); $("profileNameInput").focus(); return; }
+  var p = currentProfile();
+  if (p) p.name = name;
+  setRenameMode(false);
+  renderProfileSelect();
+  saveProfiles();
+  toast("已改名為：" + name);
+}
+$("profileRenameOk").addEventListener("click", confirmRename);
+$("profileNameInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter") confirmRename();
+  else if (e.key === "Escape") setRenameMode(false);
+});
+var deleteArmed = false, deleteTimer = null;
+function disarmDelete(){
+  deleteArmed = false;
+  var b = $("profileDelete");
+  b.textContent = "刪除";
+  b.classList.remove("danger-armed");
+}
+$("profileDelete").addEventListener("click", function(){
+  if (profiles.length <= 1){ toast("至少要保留 1 份存檔"); return; }
+  if (!deleteArmed){
+    deleteArmed = true;
+    this.textContent = "確定刪除此份？";
+    this.classList.add("danger-armed");
+    deleteTimer = setTimeout(disarmDelete, 3000);
+    return;
+  }
+  clearTimeout(deleteTimer);
+  disarmDelete();
+  var idx = 0, removedName = "";
+  for (var i = 0; i < profiles.length; i++)
+    if (profiles[i].id === currentProfileId){ idx = i; removedName = profiles[i].name; }
+  profiles.splice(idx, 1);
+  applyProfile(profiles[Math.min(idx, profiles.length - 1)]);
+  saveProfiles();
+  toast("已刪除存檔：" + removedName);
+});
+
+loadProfiles();
+renderCapsules();
+renderLvGrid();
+applyProfile(currentProfile());
+saveProfiles();
+</script>
+<div class="xm-version">standalone1</div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body>
+</html>

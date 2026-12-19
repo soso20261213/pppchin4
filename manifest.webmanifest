@@ -1,0 +1,20 @@
+{
+  "name": "外科手術理賠試算",
+  "short_name": "手術理賠",
+  "description": "安泰 PSI/NPSI/TSI 外科手術給付表理賠試算：白話搜尋、等級金額、療養金與家人存檔",
+  "lang": "zh-Hant",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf2ef",
+  "theme_color": "#0e6b3c",
+  "icons": [
+    {
+      "src": "icons/icon-v1.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
