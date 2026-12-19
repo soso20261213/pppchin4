@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e6b3c">
-<meta name="version" content="standalone10">
+<meta name="version" content="standalone11">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
@@ -194,6 +194,8 @@ header.clear-armed #infoBtn{display:none}
 .row-name .diff{font-weight:800;color:var(--orange);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
 .row-side{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .row-amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row-formula{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;line-height:1.35}
+.search-tip{font-size:.78rem;color:var(--muted);margin:6px 2px 0;line-height:1.4}
 .add-btn{
   min-height:36px;padding:5px 14px;border-radius:999px;border:1.5px solid var(--green);
   background:var(--green);color:#fff;font-size:.9rem;font-weight:700;white-space:nowrap;
@@ -488,6 +490,7 @@ header.clear-armed #infoBtn{display:none}
       <input id="searchInput" type="text" placeholder="輸入白話或手術名，例：皮膚刺到、割傷縫針、盲腸炎、白內障..." autocomplete="off">
       <button type="button" class="search-clear" id="searchClear" aria-label="清除搜尋">✕</button>
     </div>
+    <p class="search-tip">💡 查表小技巧：直接輸入診斷證明書上的「部位＋動作」（如：皮膚刺到、右膝關節鏡、粉瘤切除）最準確。</p>
     <div class="capsules quick" id="quickCapsules" aria-label="常見白話快捷"></div>
     <div class="capsules" id="capsules" role="tablist" aria-label="部位分類"></div>
     <p class="result-meta" id="resultMeta"></p>
@@ -641,15 +644,31 @@ var PROC_RULES = [
   ["成形術", "成形術：將破損、變形或狹窄的器官與組織重新修整、重建功能"],
   ["穿刺", "穿刺術：用針刺入體內抽取液體、採樣或進行治療"]
 ];
+/* 手術規模與方式詞提示（無標籤開頭）：優先序 病名＞術式＞規模方式，
+   串接規則不變、最多 2 句；皮瓣原提示已說明補缺損就不重複加。 */
+var SCALE_RULES = [
+  ["根除", "根除性／廣泛性：切除範圍較大（常見於腫瘤或癌症），通常理賠等級較高"],
+  ["廣泛", "根除性／廣泛性：切除範圍較大（常見於腫瘤或癌症），通常理賠等級較高"],
+  ["腹腔鏡", "微創手術：在體表開幾個小洞伸入鏡頭操作，傷口較傳統開刀小"],
+  ["胸腔鏡", "微創手術：在體表開幾個小洞伸入鏡頭操作，傷口較傳統開刀小"],
+  ["關節鏡", "微創手術：在體表開幾個小洞伸入鏡頭操作，傷口較傳統開刀小"],
+  ["顯微", "顯微手術：需透過顯微鏡放大操作的精細手術（常見於神經、血管或眼科）"],
+  ["植皮", "植皮／皮瓣：取身體其他部位的皮膚來修補缺損或燒燙傷傷口"],
+  ["皮瓣", "植皮／皮瓣：取身體其他部位的皮膚來修補缺損或燒燙傷傷口"]
+];
 ITEMS.forEach(function(it){
   var segs = [];
-  for (var i = 0; i < PROC_RULES.length; i++){
-    var term = PROC_RULES[i][0];
+  var tables = [PROC_RULES, SCALE_RULES];
+  for (var t = 0; t < tables.length; t++)
+  for (var i = 0; i < tables[t].length; i++){
+    var term = tables[t][i][0];
     if (it.name.indexOf(term) === -1) continue;
     if (it.plain && it.plain.indexOf(term) !== -1) continue;
     if ((term === "造口" || term === "造瘻") && it.plain && it.plain.indexOf("開一個口") !== -1) continue;
     if (term === "置換" && it.plain && it.plain.indexOf("換人工") === 0) continue;
-    if (segs.indexOf(PROC_RULES[i][1]) === -1) segs.push(PROC_RULES[i][1]);
+    if ((term === "植皮" || term === "皮瓣") && it.plain &&
+        (it.plain.indexOf("皮膚組織") !== -1 || it.plain.indexOf("補缺損") !== -1)) continue;
+    if (segs.indexOf(tables[t][i][1]) === -1) segs.push(tables[t][i][1]);
   }
   segs = segs.slice(0, it.plain ? 1 : 2);
   if (!segs.length) return;
@@ -1723,14 +1742,14 @@ function renderSelected(){
           '<span class="lv lv' + it.level + '">' + it.level + " 級</span></div>" +
         '<div class="row-name">' + esc(it.name) + "</div>" +
         (it.plain ? '<div class="row-plain">' + esc(it.plain) + "</div>" : "") +
-        '<div class="row-sub">手術醫療金 ' + fmt(UNIT[it.level]) + " 元 × " + fmt(state.units) + " 單位 ＝ NT$ " +
-          fmt(itemAmount(it.level)) + (it.qty > 1 ? "，共 " + it.qty + " 次" : "") + "</div>" +
         (it.manual ? '<div class="warn-note">※ 比照相當等級，實務多參考健保手術點數判定</div>' : "") +
         superficialNote(it.name, it.level) +
         (it.cat === "N" ? '<div class="n-note">※ 內視鏡為列舉項目，未載明於表內者不予理賠</div>' : "") +
       "</div>" +
       '<div class="row-side">' +
         '<span class="row-amt">NT$ ' + fmt(sub) + "</span>" +
+        '<span class="row-formula">' + it.level + " 級（$" + fmt(UNIT[it.level]) + "/單位）× " +
+          fmt(state.units) + " 單位" + (it.qty > 1 ? " × " + it.qty + " 次" : "") + "</span>" +
         '<span style="display:inline-flex;align-items:center;gap:2px">' +
           '<span class="qty">' +
             '<button type="button" data-qty="-1" data-key="' + it.key + '" aria-label="減少次數"' +
@@ -2213,7 +2232,7 @@ renderLvGrid();
 applyProfile(currentProfile());
 saveProfiles();
 </script>
-<div class="xm-version">standalone10</div>
+<div class="xm-version">standalone11</div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
