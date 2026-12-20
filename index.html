@@ -27,7 +27,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <link rel="icon" href="icons/icon-v1.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-v1.svg">
 <style>.xm-version{text-align:center;color:#7a8a7f;font-size:11px;padding:10px 0 4px;font-family:system-ui,sans-serif;}</style>
-<title>外科手術理賠試算</title>
+<title>手術查詢</title>
 <style>
 :root{
   color-scheme:light dark;
@@ -450,7 +450,7 @@ header.clear-armed #infoBtn{display:none}
 <body>
 <div id="xian-gate" data-html2canvas-ignore="true">
   <form class="xian-gate-card" id="xian-gate-form" autocomplete="off">
-    <h1>外科手術理賠試算</h1>
+    <h1>手術查詢</h1>
     <p>輸入一次，這台裝置會記住</p>
     <input id="xian-gate-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="密碼" placeholder="密碼">
     <button type="submit">進入</button>
@@ -543,7 +543,7 @@ function xianSha256(input){
 <div class="wrap">
 
   <header>
-    <h1>外科手術理賠試算</h1>
+    <h1>手術查詢</h1>
     <div class="hbtns">
       <button type="button" class="mini-btn" id="infoBtn">ⓘ 級距與條款</button>
       <button type="button" class="mini-btn" id="clearBtn">🗑️ 清空</button>
@@ -1907,7 +1907,7 @@ function addItem(it){
 
 /* ---------- 複製明細 ---------- */
 function copyText(){
-  var lines = ["外科手術理賠試算",
+  var lines = ["手術查詢",
     "存檔：" + (currentProfile() ? currentProfile().name : ""),
     "保單型別：" + planLabel(),
     "投保單位：" + fmt(state.units) + " 單位", ""];

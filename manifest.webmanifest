@@ -1,6 +1,6 @@
 {
-  "name": "外科手術理賠試算",
-  "short_name": "手術理賠",
+  "name": "手術查詢",
+  "short_name": "手術查詢",
   "description": "安泰 PSI/NPSI/TSI 外科手術給付表理賠試算：白話搜尋、等級金額、療養金與家人存檔",
   "lang": "zh-Hant",
   "id": "./",
