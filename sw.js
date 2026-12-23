@@ -1,6 +1,6 @@
 // 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App
 const PREFIX = 'psi-surgery-claim-';
-const CACHE = 'psi-surgery-claim-standalone19';
+const CACHE = 'psi-surgery-claim-standalone20';
 const ASSETS = ['./index.html', './manifest.webmanifest', './icons/icon-v2.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
